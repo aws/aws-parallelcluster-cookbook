@@ -15,6 +15,14 @@ describe 'aws-parallelcluster-environment:libraries:mount_dir_mode' do
   end
 end
 
+describe 'aws-parallelcluster-environment:libraries:default_mount_dir_mode' do
+  it 'returns 755 for /home and 1777 for the other mount directories' do
+    expect(default_mount_dir_mode('/home')).to eq('755')
+    expect(default_mount_dir_mode('home')).to eq('755')
+    expect(default_mount_dir_mode('/shared')).to eq('1777')
+  end
+end
+
 describe 'aws-parallelcluster-environment:libraries:find_storage_in_mapping' do
   let(:storage) { { 'efs_fs_id' => 'fs-1', 'mount_dir' => '/efs', 'mount_dir_permissions' => 'DEFAULT' } }
 
@@ -60,8 +68,20 @@ describe 'aws-parallelcluster-environment:libraries:mount_dir_permissions_change
     }
   end
 
+  # The mappings are node attributes in the update recipe, read back as Chef::Node::ImmutableMash
+  let(:node) { Chef::Node.new }
+
+  before { node.override['cluster']['shared_storages_mapping'] = previous_mapping }
+
+  it 'returns no storage when nothing changes' do
+    node.override['cluster']['update_shared_storages_mapping'] = previous_mapping
+    changes = mount_dir_permissions_changes(node['cluster']['shared_storages_mapping'], node['cluster']['update_shared_storages_mapping'])
+    expect(changes.values.flatten).to be_empty
+  end
+
   it 'returns the storage that stays mounted and whose permissions change, with the mode to set' do
-    changes = mount_dir_permissions_changes(previous_mapping, new_mapping)
+    node.override['cluster']['update_shared_storages_mapping'] = new_mapping
+    changes = mount_dir_permissions_changes(node['cluster']['shared_storages_mapping'], node['cluster']['update_shared_storages_mapping'])
     expect(changes['ebs']).to eq([ebs('/ebs2', '0700'), ebs('/ebs3', '1777'), ebs('/home', '755')])
     expect(changes['raid'].map { |storage| [storage['raid_shared_dir'], storage['mount_dir_permissions']] }).to eq([%w(raid 0755)])
     expect(changes['efs']).to eq([])
