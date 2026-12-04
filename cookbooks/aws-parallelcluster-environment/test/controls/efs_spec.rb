@@ -6,7 +6,7 @@ control 'tag:install_efs_utils_installed' do
 
   # The commercial repo installs the newest release within the tracked major, so
   # assert the major line rather than the exact efs.version pin.
-  efs_major = node['cluster']['efs']['version'].split('.').first
+  efs_major = node['cluster']['efs_utils']['version'].split('.').first
 
   describe package('amazon-efs-utils') do
     it { should be_installed }

@@ -82,16 +82,10 @@ default['cluster']['internal_initial_shared_dir'] = "#{node['cluster']['base_dir
 
 default['cluster']['head_node_private_ip'] = nil
 
-default['cluster']['efa']['version'] = '1.51.0'
-default['cluster']['efa']['sha256'] = '83993044fa4df3dc2f8b5c2f7051d61b9689441be023a2c92ea51d3f53f2465c'
-
-# efs-utils version: repos track the newest release within this major; ADC (raw
-# S3 object) installs this exact version.
-default['cluster']['efs']['version'] = '3.3.5'
+# efs-utils version: see dependencies.yaml (efs). Repos track the newest release within its major;
+# ADC (raw S3 object) installs that exact version.
 # DevSetting: skip installing amazon-efs-utils entirely.
 default['cluster']['efs']['skip_install'] = false
-
-default['cluster']['cfn_bootstrap']['version'] = '2.0-40'
 
 # TODO: Move to platform cookbook
 default['cluster']['spack_shared_dir'] = "#{node['cluster']['shared_dir']}/spack"
