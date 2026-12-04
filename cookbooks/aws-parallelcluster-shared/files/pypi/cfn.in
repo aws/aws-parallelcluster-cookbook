@@ -1,0 +1,5 @@
+# cfn-bootstrap virtualenv dependencies (aws-parallelcluster-environment::cfn_bootstrap). Lock: cfn.lock
+chevron
+docutils
+python-daemon>=2.2.4,<2.3
+setuptools
