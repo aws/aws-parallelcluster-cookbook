@@ -21,12 +21,10 @@ default_action :add_driver_repo
 DRIVER_REPO_ADDED = 'nvidia_driver_repo_added'
 CUDA_REPO_ADDED = 'nvidia_cuda_repo_added'
 
-# Only the driver and CUDA versions are configurable per call; everything else
-# (repo URLs and the CUDA driver-version suffix) is read from node attributes.
-# The defaults are lazy so the attributes are read at converge time, honoring
-# any override applied after the resource class is compiled (e.g. in tests).
-property :driver_version, String, default: lazy { node['cluster']['nvidia']['driver_version'] }
-property :cuda_version, String, default: lazy { node['cluster']['nvidia']['cuda']['version'] }
+# The local-repo packages come from dependencies.yaml (nvidia_driver and cuda). Their installed package
+# names are read from the downloaded files, so the cookbook needs no knowledge of NVIDIA's file names.
+DRIVER_REPO_NAME = 'nvidia_driver_repo_package'
+CUDA_REPO_NAME = 'nvidia_cuda_repo_package'
 
 # Register the driver local repo unless the driver is already installed (e.g. pre-baked AMI).
 action :add_driver_repo do
@@ -34,14 +32,12 @@ action :add_driver_repo do
   return if on_docker?
   return if ::File.exist?('/usr/bin/nvidia-smi')
 
-  remote_file driver_repo_package_path do
-    source driver_repo_source_url
-    mode '0644'
-    retries 3
-    retry_delay 5
+  path = local_repo_path('nvidia_driver')
+  dependency_download 'nvidia_driver' do
+    destination path
   end
 
-  action_install_driver_repo
+  action_install_local_repo(path, DRIVER_REPO_NAME)
   node.run_state[DRIVER_REPO_ADDED] = true
 
   # Make the repo packages visible to the driver-stack installs.
@@ -54,14 +50,12 @@ action :add_cuda_repo do
   return if on_docker?
   return if ::File.exist?('/usr/local/cuda')
 
-  remote_file cuda_repo_package_path do
-    source cuda_repo_source_url
-    mode '0644'
-    retries 3
-    retry_delay 5
+  path = local_repo_path('cuda')
+  dependency_download 'cuda' do
+    destination path
   end
 
-  action_install_cuda_repo
+  action_install_local_repo(path, CUDA_REPO_NAME)
   node.run_state[CUDA_REPO_ADDED] = true
 
   action_refresh_repo_cache
@@ -71,76 +65,39 @@ end
 action :remove_driver_repo do
   return unless node.run_state[DRIVER_REPO_ADDED]
 
-  package driver_repo_package_name do
-    action local_repo_remove_action
-  end
-
-  file driver_repo_package_path do
-    action :delete
-  end
-
-  action_refresh_metadata
+  action_remove_local_repo(local_repo_path('nvidia_driver'), DRIVER_REPO_NAME)
 end
 
 # Remove the CUDA local repo and its installer if this run added them.
 action :remove_cuda_repo do
   return unless node.run_state[CUDA_REPO_ADDED]
 
-  package cuda_repo_package_name do
-    action local_repo_remove_action
+  action_remove_local_repo(local_repo_path('cuda'), CUDA_REPO_NAME)
+end
+
+action_class do
+  # Local path of a downloaded local-repo package.
+  def local_repo_path(dependency_name)
+    "#{node['cluster']['sources_dir']}/#{dependency_file_name(dependency_name)}"
   end
 
-  file cuda_repo_package_path do
-    action :delete
+  def action_install_local_repo(path, run_state_key)
+    ruby_block "Read the package name of #{::File.basename(path)}" do
+      block { node.run_state[run_state_key] = local_repo_package_name(path) }
+    end
+    install_local_repo(path, run_state_key)
   end
 
-  action_refresh_metadata
-end
+  def action_remove_local_repo(path, run_state_key)
+    package "Remove #{::File.basename(path)}" do
+      package_name lazy { node.run_state[run_state_key] }
+      action local_repo_remove_action
+    end
 
-# ---------------------------------------------------------------------------
-# NVIDIA driver local repo
-# ---------------------------------------------------------------------------
+    file path do
+      action :delete
+    end
 
-# Installed name of the NVIDIA driver local-repo package (no revision/arch suffix).
-def driver_repo_package_name
-  "nvidia-driver-local-repo-#{local_repo_platform}-#{driver_version}"
-end
-
-# Local filesystem path of the downloaded driver local-repo installer.
-def driver_repo_package_path
-  "#{node['cluster']['sources_dir']}/#{driver_repo_package_file}"
-end
-
-# Download URL of the driver local-repo installer.
-def driver_repo_source_url
-  "#{node['cluster']['nvidia']['driver_base_url']}/#{driver_repo_package_file}"
-end
-
-# ---------------------------------------------------------------------------
-# CUDA local repo
-# ---------------------------------------------------------------------------
-
-# Installed name of the CUDA local-repo package (no revision/arch suffix).
-def cuda_repo_package_name
-  "cuda-repo-#{local_repo_platform}-#{cuda_version_dash(cuda_version)}-local"
-end
-
-# Driver version embedded in the CUDA local-repo installer file name, or nil when there is none.
-# Starting with CUDA 13.4, NVIDIA no longer embeds the driver version in the file name, e.g.
-# cuda-repo-rhel8-13-3-local-13.3.1_610.43.02-1.x86_64.rpm vs cuda-repo-rhel8-13-4-local-13.4.1-1.x86_64.rpm
-def cuda_driver_version_suffix
-  suffix = node['cluster']['nvidia']['cuda']['driver_version_suffix']
-  return if suffix.to_s.empty? || Gem::Version.new(cuda_version) >= Gem::Version.new('13.4')
-
-  suffix
-end
-
-# Local filesystem path of the downloaded CUDA local-repo installer.
-def cuda_repo_package_path
-  "#{node['cluster']['sources_dir']}/#{cuda_repo_package_file}"
-end
-
-# Download URL of the CUDA local-repo installer.
-def cuda_repo_source_url
-  "#{node['cluster']['nvidia']['cuda']['base_url']}/#{cuda_repo_package_file}"
+    action_refresh_metadata
+  end
 end
