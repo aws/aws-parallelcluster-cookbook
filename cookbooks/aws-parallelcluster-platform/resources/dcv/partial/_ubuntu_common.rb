@@ -13,24 +13,20 @@
 # This file is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, express or implied.
 # See the License for the specific language governing permissions and limitations under the License.
 
-def dcv_package
-  "nice-dcv-#{node['cluster']['dcv']['version']}-#{node['cluster']['base_os']}-#{dcv_url_arch}"
-end
-
 def dcv_server
-  "nice-dcv-server_#{node['cluster']['dcv']['server']['version']}_#{dcv_pkg_arch}.#{node['cluster']['base_os']}.deb"
+  dcv_package_file('nice-dcv-server')
 end
 
 def xdcv
-  "nice-xdcv_#{node['cluster']['dcv']['xdcv']['version']}_#{dcv_pkg_arch}.#{node['cluster']['base_os']}.deb"
+  dcv_package_file('nice-xdcv')
 end
 
 def dcv_web_viewer
-  "nice-dcv-web-viewer_#{node['cluster']['dcv']['web_viewer']['version']}_#{dcv_pkg_arch}.#{node['cluster']['base_os']}.deb"
+  dcv_package_file('nice-dcv-web-viewer')
 end
 
 def dcv_gl
-  "/nice-dcv-gl_#{node['cluster']['dcv']['gl']['version']}_#{dcv_pkg_arch}.#{node['cluster']['base_os']}.deb"
+  dcv_package_file('nice-dcv-gl')
 end
 
 action_class do

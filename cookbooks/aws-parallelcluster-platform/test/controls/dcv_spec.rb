@@ -162,7 +162,7 @@ control 'tag:config_dcv_external_authenticator_user_and_group_correctly_defined'
   end
 end
 
-control 'tag:config_expected_versions_of_nice-dcv-gl_installed' do
+control 'tag:config_nice-dcv-gl_installed' do
   only_if do
     instance.head_node? && instance.dcv_installed? && node['cluster']['dcv_enabled'] == "head_node" &&
       instance.graphic? && instance.nvidia_installed? && instance.dcv_gpu_accel_supported? && !os_properties.redhat_on_docker? &&
@@ -171,7 +171,6 @@ control 'tag:config_expected_versions_of_nice-dcv-gl_installed' do
 
   describe package('nice-dcv-gl') do
     it { should be_installed }
-    its('version') { should match /#{node['cluster']['dcv']['gl']['version']}/ }
   end
 end
 
