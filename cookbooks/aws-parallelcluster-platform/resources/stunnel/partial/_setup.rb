@@ -14,11 +14,11 @@
 # See the License for the specific language governing permissions and limitations under the License.
 
 action :setup do
-  stunnel_url = "#{node['cluster']['stunnel']['base_url']}/stunnel-#{new_resource.stunnel_version}.tar.gz"
-  stunnel_tarball = "#{node['cluster']['sources_dir']}/stunnel-#{new_resource.stunnel_version}.tar.gz"
+  stunnel_version = dependency_version('stunnel')
+  stunnel_tarball = "#{node['cluster']['sources_dir']}/stunnel-#{stunnel_version}.tar.gz"
 
   # Save stunnel version for InSpec tests
-  node.default['cluster']['stunnel']['version'] = new_resource.stunnel_version
+  node.default['cluster']['stunnel']['version'] = stunnel_version
   node_attributes 'dump node attributes'
 
   directory node['cluster']['sources_dir'] do
@@ -38,13 +38,8 @@ action :setup do
   end
 
   # Get stunnel tarball
-  remote_file stunnel_tarball do
-    source stunnel_url
-    mode '0644'
-    retries 3
-    retry_delay 5
-    checksum new_resource.stunnel_checksum
-    action :create_if_missing
+  dependency_download 'stunnel' do
+    destination stunnel_tarball
   end
 
   # The installation procedure follows https://docs.aws.amazon.com/efs/latest/ug/upgrading-stunnel.html
@@ -53,7 +48,7 @@ action :setup do
     code <<-STUNNELINSTALL
       set -e
       tar xvfz #{stunnel_tarball}
-      cd stunnel-#{new_resource.stunnel_version}
+      cd stunnel-#{stunnel_version}
       ./configure
       make
       if [[ -f /bin/stunnel ]]; then

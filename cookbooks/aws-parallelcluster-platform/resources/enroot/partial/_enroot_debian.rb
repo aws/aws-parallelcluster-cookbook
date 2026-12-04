@@ -15,15 +15,15 @@
 action :install_package do
   return unless nvidia_enabled? || nvidia_installed?
 
+  enroot_packages = download_enroot_packages.join(' ')
+
   bash "Install enroot" do
     user 'root'
     cwd node['cluster']['sources_dir']
     code <<-ENROOT_INSTALL
       set -e
       apt-get install -y jq squashfs-tools parallel fuse-overlayfs pigz squashfuse zstd
-      curl -fSsL -O #{enroot_url}
-      curl -fSsL -O #{enroot_caps_url}
-      apt install -y ./*.deb
+      apt install -y #{enroot_packages}
 
       ln -s /usr/share/enroot/hooks.d/50-slurm-pmi.sh /etc/enroot/hooks.d/
       ln -s /usr/share/enroot/hooks.d/50-slurm-pytorch.sh /etc/enroot/hooks.d/
@@ -34,18 +34,4 @@ action :install_package do
     retries 3
     retry_delay 5
   end
-end
-
-def enroot_url
-  "#{node['cluster']['enroot']['base_url']}/enroot_#{package_version}-1_#{arch_suffix}.deb"
-end
-
-def enroot_caps_url
-  base_url = node['cluster']['enroot']['caps_base_url']
-  caps_name = default_artifacts_url?(base_url) ? 'enroot-caps' : 'enroot+caps'
-  "#{base_url}/#{caps_name}_#{package_version}-1_#{arch_suffix}.deb"
-end
-
-def arch_suffix
-  arm_instance? ? 'arm64' : 'amd64'
 end
