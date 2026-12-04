@@ -20,12 +20,7 @@ property :sources_dir, String
 property :region, String
 property :aws_domain, String
 
-# Find the latest version of Arm Performance Libraries (ArmPL) here:
-# https://developer.arm.com/downloads/-/arm-compiler-for-linux
-#
-# Usually we upgrade gcc version as well (see below).
-property :armpl_major_minor_version, String
-property :gcc_patch_version, String, default: '0'
+# ArmPL and the GCC it is built with come from dependencies.yaml (armpl, gcc9, gcc11).
 
 action :setup do
   return unless node['conditions']['arm_pl_supported']
@@ -42,21 +37,16 @@ action :setup do
   build_tools 'Prerequisite: build tools'
   package %w(wget bzip2)
 
-  armpl_version = "#{_armpl_major_minor_version}"
-  armpl_tarball_name = "arm-performance-libraries_#{armpl_version}_#{package_manager}_gcc.tar"
-
-  armpl_url = armpl_download_url(armpl_tarball_name)
+  armpl_version = dependency_version('armpl')
+  armpl_tarball_name = dependency_file_name('armpl')
 
   armpl_installer = "#{new_resource.sources_dir}/#{armpl_tarball_name}"
 
   armpl_name = "arm-performance-libraries_#{armpl_version}_#{package_manager}"
 
   # download ArmPL tarball
-  remote_file armpl_installer do
-    source armpl_url
-    mode '0644'
-    retries 3
-    retry_delay 5
+  dependency_download 'armpl' do
+    destination armpl_installer
     not_if { ::File.exist?("/opt/arm/armpl/#{armpl_version}") }
   end
 
@@ -92,18 +82,25 @@ action :setup do
     )
   end
 
-  gcc_version = "#{gcc_major_minor_version}.#{new_resource.gcc_patch_version}"
-  gcc_url = "#{node['cluster']['artifacts_s3_url']}/dependencies/gcc/gcc-#{gcc_version}.tar.gz"
-  gcc_tarball = "#{new_resource.sources_dir}/gcc-#{gcc_version}.tar.gz"
+  gcc_version = dependency_version(gcc_dependency)
+  gcc_tarball = "#{new_resource.sources_dir}/#{dependency_file_name(gcc_dependency)}"
+  gcc_prerequisites_dir = "#{new_resource.sources_dir}/gcc-#{gcc_version}-prerequisites"
 
   # Get gcc tarball
-  remote_file gcc_tarball do
-    source gcc_url
-    mode '0644'
-    retries 5
-    retry_delay 10
-    ssl_verify_mode :verify_none
-    action :create_if_missing
+  dependency_download gcc_dependency do
+    destination gcc_tarball
+  end
+
+  # Get the gcc prerequisites (gmp, mpfr, mpc, isl), so download_prerequisites only checks and unpacks them.
+  # This supports build image in isolated environments.
+  directory gcc_prerequisites_dir
+  dependency_files("#{gcc_dependency}_prerequisites").each do |record|
+    prerequisite_path = "#{gcc_prerequisites_dir}/#{ParallelClusterDependencies.file_name(record)}"
+    dependency_download "#{gcc_dependency}_prerequisites #{::File.basename(prerequisite_path)}" do
+      dependency "#{gcc_dependency}_prerequisites"
+      file_record record
+      destination prerequisite_path
+    end
   end
 
   # Install gcc
@@ -118,10 +115,9 @@ action :setup do
         rm -rf gcc-#{gcc_version}
         tar -xf #{gcc_tarball}
         cd gcc-#{gcc_version}
-        # Patch the download_prerequisites script to download GCC dependencies from our public bucket.
-        # This is required to support build image in isolated environments.
-        # Note: gcc 9.3 uses ftp, whereas gcc 11.3 uses http.
-        sed -i "s#\\(ftp\\|http\\)://gcc\.gnu\.org/pub/gcc/infrastructure##{node['cluster']['artifacts_s3_url']}/dependencies/gcc/prerequisites#g" ./contrib/download_prerequisites
+        # download_prerequisites skips archives that are already there (--no-force is the default),
+        # then checks their sha512 and unpacks them.
+        cp #{gcc_prerequisites_dir}/* .
         ./contrib/download_prerequisites
         mkdir build && cd build
         ../configure --prefix=/opt/arm/armpl/gcc/#{gcc_version} --disable-bootstrap --enable-checking=release --enable-languages=c,c++,fortran --disable-multilib
@@ -151,8 +147,9 @@ action :setup do
   # save ArmPL and gcc versions on the node environment so that they will be available
   # to dependencies (for instance, test code)
   # Complete versions are intentionally redundant.
+  node.default['cluster']['armpl']['version'] = armpl_version
   node.default['cluster']['armpl']['gcc']['major_minor_version'] = gcc_major_minor_version
-  node.default['cluster']['armpl']['gcc']['patch_version'] = new_resource.gcc_patch_version
+  node.default['cluster']['armpl']['gcc']['patch_version'] = gcc_version.split('.')[2]
   node.default['cluster']['armpl']['gcc']['version'] = gcc_version
 
   node_attributes "dump node attributes"
@@ -171,19 +168,8 @@ action_class do
     end
   end
 
-  def _armpl_major_minor_version
-    new_resource.armpl_major_minor_version || node['cluster']['armpl']['version']
-  end
-
-  # The default S3 mirror partitions tarballs by platform (armpl/<platform>/),
-  # while a public source is not partitioned. Skip the platform segment when
-  # base_url is overridden.
-  def armpl_download_url(tarball_name)
-    base_url = node['cluster']['armpl']['base_url']
-    if default_artifacts_url?(base_url)
-      "#{base_url}/#{armpl_platform}/#{tarball_name}"
-    else
-      "#{base_url}/#{tarball_name}"
-    end
+  # GCC major.minor ArmPL is built with on this OS, e.g. '11.3', for the module file.
+  def gcc_major_minor_version
+    dependency_version(gcc_dependency).split('.')[0, 2].join('.')
   end
 end

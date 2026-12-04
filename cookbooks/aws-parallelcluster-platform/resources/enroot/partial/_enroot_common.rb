@@ -33,7 +33,22 @@ action :setup do
 end
 
 def package_version
-  node['cluster']['enroot']['version']
+  dependency_version('enroot')
+end
+
+action_class do
+  # Download the enroot packages of this node (enroot and enroot+caps); returns their local paths.
+  def download_enroot_packages
+    dependency_files('enroot').map do |record|
+      path = "#{node['cluster']['sources_dir']}/#{ParallelClusterDependencies.file_name(record)}"
+      dependency_download "enroot #{::File.basename(path)}" do
+        dependency 'enroot'
+        file_record record
+        destination path
+      end
+      path
+    end
+  end
 end
 
 def enroot_installed

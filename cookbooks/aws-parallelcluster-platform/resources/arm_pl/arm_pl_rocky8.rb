@@ -19,16 +19,8 @@ end
 use 'partial/_arm_pl_common.rb'
 
 action_class do
-  def armpl_platform
-    "RHEL-#{node['platform_version'].to_i}"
-  end
-
-  def gcc_major_minor_version
-    case node['platform_version'].to_i
-    when 8
-      '9.3'
-    else
-      '11.3'
-    end
+  # The GCC dependency ArmPL is built with on this OS.
+  def gcc_dependency
+    node['platform_version'].to_i == 8 ? 'gcc9' : 'gcc11'
   end
 end

@@ -19,11 +19,8 @@ end
 use 'partial/_arm_pl_common.rb'
 
 action_class do
-  def armpl_platform
-    'RHEL-9'
-  end
-
-  def gcc_major_minor_version
-    '11.3'
+  # The GCC dependency ArmPL is built with on this OS.
+  def gcc_dependency
+    'gcc11'
   end
 end
