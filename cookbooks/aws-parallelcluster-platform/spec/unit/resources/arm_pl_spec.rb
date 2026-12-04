@@ -19,21 +19,6 @@ describe 'arm_pl:setup' do
         'armpl_test_version'
       end
 
-      cached(:armpl_platform) do
-        case platform
-        when 'centos'
-          'RHEL-7'
-        when 'ubuntu'
-          "Ubuntu-#{version}"
-        when 'amazon'
-          if version == '2023'
-            'RHEL-9'
-          end
-        else
-          "RHEL-#{version}"
-        end
-      end
-
       cached(:gcc_major_minor_version) do
         case "#{platform}#{version}"
         when 'amazon2023', 'ubuntu24.04', 'ubuntu22.04', 'redhat9', 'rocky9'
@@ -49,12 +34,27 @@ describe 'arm_pl:setup' do
       cached(:package_manager) { platform == 'ubuntu' ? 'deb' : 'rpm' }
       cached(:armpl_version) { "#{armpl_major_minor_version}" }
       cached(:armpl_tarball_name) { "arm-performance-libraries_#{armpl_version}_#{package_manager}_gcc.tar" }
-      cached(:armpl_url) { "https://bucket.s3.amazonaws.com/archives/armpl/#{armpl_platform}/#{armpl_tarball_name}" }
       cached(:armpl_installer) { "#{sources_dir}/#{armpl_tarball_name}" }
       cached(:armpl_name) { "arm-performance-libraries_#{armpl_version}_#{package_manager}" }
       cached(:gcc_version) { "#{gcc_major_minor_version}.#{gcc_patch_version}" }
-      cached(:gcc_url) { "https://bucket.s3.amazonaws.com/archives/dependencies/gcc/gcc-#{gcc_version}.tar.gz" }
       cached(:gcc_tarball) { "#{sources_dir}/gcc-#{gcc_version}.tar.gz" }
+      cached(:gcc_dependency) { gcc_major_minor_version == '9.3' ? 'gcc9' : 'gcc11' }
+      cached(:gcc_prerequisites_dir) { "#{sources_dir}/gcc-#{gcc_version}-prerequisites" }
+      cached(:gcc_prerequisites) { %w(gmp mpfr mpc isl) }
+      cached(:dependencies) do
+        gcc_files = [{ 'vendor_url' => "https://ftp.gnu.org/gnu/gcc/gcc-#{gcc_version}/gcc-#{gcc_version}.tar.gz",
+                       'pcluster_s3_path' => "dependencies/gcc/gcc-#{gcc_version}.tar.gz", 'sha256' => 'abc' }]
+        prerequisite_files = gcc_prerequisites.map do |prerequisite|
+          { 'vendor_url' => "https://gcc.gnu.org/pub/gcc/infrastructure/#{prerequisite}-1.tar.bz2",
+            'pcluster_s3_path' => "dependencies/gcc/prerequisites/#{prerequisite}-1.tar.bz2", 'sha256' => 'abc' }
+        end
+        {
+          'armpl' => { 'version' => armpl_version,
+                       'files' => [{ 'vendor_url' => "https://developer.arm.com/#{armpl_tarball_name}", 'pcluster_s3_path' => "armpl/#{armpl_tarball_name}", 'sha256' => 'abc' }] },
+          gcc_dependency => { 'version' => gcc_version, 'files' => gcc_files },
+          "#{gcc_dependency}_prerequisites" => { 'version' => gcc_version, 'files' => prerequisite_files },
+        }
+      end
       cached(:gcc_modulefile) { "/opt/arm/armpl/#{armpl_version}/modulefiles/armpl/gcc-#{gcc_major_minor_version}" }
 
       context "when arm_pl is not supported" do
@@ -62,7 +62,7 @@ describe 'arm_pl:setup' do
           runner = runner(platform: platform, version: version, step_into: ['arm_pl']) do |node|
             node.override['conditions']['arm_pl_supported'] = false
             node.override['cluster']['artifacts_s3_url'] = "https://bucket.s3.amazonaws.com/archives"
-            node.override['cluster']['armpl']['version'] = armpl_version
+            dependencies.each { |name, entry| node.override['cluster'][name] = entry }
           end
           ConvergeArmPl.setup(runner)
         end
@@ -80,7 +80,7 @@ describe 'arm_pl:setup' do
             node.override['cluster']['sources_dir'] = sources_dir
             node.override['cluster']['region'] = aws_region
             node.override['cluster']['artifacts_s3_url'] = "https://bucket.s3.amazonaws.com/archives"
-            node.override['cluster']['armpl']['version'] = armpl_version
+            dependencies.each { |name, entry| node.override['cluster'][name] = entry }
           end
           allow_any_instance_of(Object).to receive(:aws_domain).and_return(aws_domain)
           ConvergeArmPl.setup(runner)
@@ -115,12 +115,7 @@ describe 'arm_pl:setup' do
         end
 
         it 'download ArmPL tarball' do
-          is_expected.to create_remote_file(armpl_installer).with(
-            source: armpl_url,
-            mode: '0644',
-            retries: 3,
-            retry_delay: 5
-          )
+          is_expected.to download_dependency_download('armpl').with(destination: armpl_installer)
         end
 
         it 'installs arm performance library' do
@@ -149,16 +144,22 @@ describe 'arm_pl:setup' do
         end
 
         it 'downloads gcc tarball' do
-          is_expected.to create_if_missing_remote_file(gcc_tarball).with(
-            source: gcc_url,
-            mode: '0644',
-            retries: 5,
-            retry_delay: 10,
-            ssl_verify_mode: :verify_none
+          is_expected.to download_dependency_download(gcc_dependency).with(
+            destination: gcc_tarball
           )
         end
 
-        it 'installs gcc' do
+        it 'downloads the gcc prerequisites from dependencies.yaml' do
+          is_expected.to create_directory(gcc_prerequisites_dir)
+          gcc_prerequisites.each do |prerequisite|
+            is_expected.to download_dependency_download("#{gcc_dependency}_prerequisites #{prerequisite}-1.tar.bz2").with(
+              dependency: "#{gcc_dependency}_prerequisites",
+              destination: "#{gcc_prerequisites_dir}/#{prerequisite}-1.tar.bz2"
+            )
+          end
+        end
+
+        it 'installs gcc with the downloaded prerequisites' do
           is_expected.to run_bash('make install').with(
             user: 'root',
             group: 'root',
@@ -166,7 +167,7 @@ describe 'arm_pl:setup' do
             retries: 5,
             retry_delay: 10,
             creates: '/opt/arm/armpl/gcc'
-          )
+          ).with_code(%r{cp #{gcc_prerequisites_dir}/\* \.\n\s*\./contrib/download_prerequisites})
         end
 
         it 'created gcc modulefile configuration' do
@@ -186,75 +187,6 @@ describe 'arm_pl:setup' do
           expect(node['cluster']['armpl']['gcc']['version']).to eq(gcc_version)
 
           is_expected.to write_node_attributes("dump node attributes")
-        end
-      end
-    end
-  end
-end
-
-# Tests for ArmPL and gcc download URL construction for the default S3 base_url and an overridden ArmPL base_url.
-# The default S3 mirror partitions ArmPL tarballs by platform directory; an overridden base_url skips the platform
-# segment. gcc is always downloaded from the S3 mirror.
-describe 'arm_pl download URL construction' do
-  S3_ARTIFACTS_URL = 'https://REGION-aws-parallelcluster.s3.REGION.AWS_DOMAIN'.freeze
-  S3_ARMPL_BASE_URL = "#{S3_ARTIFACTS_URL}/armpl".freeze
-  S3_GCC_BASE_URL = "#{S3_ARTIFACTS_URL}/dependencies/gcc".freeze
-  PUBLIC_ARMPL_BASE_URL = 'https://fake-public.example.DOMAIN/armpl'.freeze
-  ARMPL_VERSION = '99.99'.freeze
-  SOURCES_DIR = 'SOURCES_DIR'.freeze
-
-  ARMPL_PLATFORM_DIRS = {
-    'amazon2023' => 'RHEL-9',
-    'ubuntu22.04' => 'Ubuntu-22.04',
-    'ubuntu24.04' => 'Ubuntu-24.04',
-    'redhat8' => 'RHEL-8',
-    'redhat9' => 'RHEL-9',
-    'rocky8' => 'RHEL-8',
-    'rocky9' => 'RHEL-9',
-  }.freeze
-  GCC_MAJOR_MINOR = {
-    'amazon2023' => '11.3',
-    'ubuntu22.04' => '11.3',
-    'ubuntu24.04' => '11.3',
-    'redhat8' => '9.3',
-    'redhat9' => '11.3',
-    'rocky8' => '9.3',
-    'rocky9' => '11.3',
-  }.freeze
-
-  for_all_oses do |platform, version|
-    package_manager = (platform == 'ubuntu') ? 'deb' : 'rpm'
-    armpl_tarball = "arm-performance-libraries_#{ARMPL_VERSION}_#{package_manager}_gcc.tar"
-    # gcc major.minor is platform-specific and the patch defaults to 0 (gcc is a
-    # platform-pinned build tool, not overridable via attributes).
-    gcc_tarball = "gcc-#{GCC_MAJOR_MINOR["#{platform}#{version}"]}.0.tar.gz"
-
-    [
-      ['default S3 base_url',
-       nil,
-       "#{S3_ARMPL_BASE_URL}/#{ARMPL_PLATFORM_DIRS["#{platform}#{version}"]}/#{armpl_tarball}"],
-      ['overridden public base_url',
-       PUBLIC_ARMPL_BASE_URL,
-       "#{PUBLIC_ARMPL_BASE_URL}/#{armpl_tarball}"],
-    ].each do |scenario, armpl_base_url, expected_armpl_url|
-      context "on #{platform}#{version} with #{scenario}" do
-        cached(:chef_run) do
-          runner = runner(platform: platform, version: version, step_into: ['arm_pl']) do |node|
-            node.override['conditions']['arm_pl_supported'] = true
-            node.override['cluster']['sources_dir'] = SOURCES_DIR
-            node.override['cluster']['artifacts_s3_url'] = S3_ARTIFACTS_URL
-            node.override['cluster']['armpl']['version'] = ARMPL_VERSION
-            node.override['cluster']['armpl']['base_url'] = armpl_base_url if armpl_base_url
-          end
-          ConvergeArmPl.setup(runner)
-        end
-
-        it 'downloads the ArmPL tarball from the expected URL' do
-          is_expected.to create_remote_file("#{SOURCES_DIR}/#{armpl_tarball}").with_source(expected_armpl_url)
-        end
-
-        it 'downloads the gcc tarball from the S3 mirror' do
-          is_expected.to create_if_missing_remote_file("#{SOURCES_DIR}/#{gcc_tarball}").with_source("#{S3_GCC_BASE_URL}/#{gcc_tarball}")
         end
       end
     end

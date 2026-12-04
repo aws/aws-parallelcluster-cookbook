@@ -19,16 +19,19 @@ intelmpi_supported = !arm_instance?
 
 node.default['conditions']['intel_mpi_supported'] = intelmpi_supported
 
+# Full version from dependencies.yaml, e.g. 2021.18.0.749; it installs under its major.minor, e.g. 2021.18.
+intelmpi_full_version = dependency_version('intelmpi')
+intelmpi_version = intelmpi_full_version.split('.')[0, 2].join('.')
+# Shared with InSpec tests.
+node.default['cluster']['intelmpi']['major_minor_version'] = intelmpi_version
+
 node_attributes "dump node attributes"
 
 return unless intelmpi_supported
 
-intelmpi_version = node['cluster']['intelmpi']['version']
-intelmpi_full_version = node['cluster']['intelmpi']['full_version']
 intelmpi_installation_path = "/opt/intel/mpi/#{intelmpi_version}"
-intelmpi_installer = "intel-mpi-#{intelmpi_full_version}_offline.sh"
+intelmpi_installer = dependency_file_name('intelmpi')
 intelmpi_installer_path = "#{node['cluster']['sources_dir']}/#{intelmpi_installer}"
-intelmpi_installer_url = "#{node['cluster']['intelmpi']['base_url']}/#{intelmpi_installer}"
 intelmpi_qt_version = '6.5.3'
 
 # Prerequisite for module install
@@ -38,11 +41,9 @@ directory node['cluster']['sources_dir'] do
 end
 
 # fetch intelmpi installer script
-remote_file intelmpi_installer_path do
-  source intelmpi_installer_url
+dependency_download 'intelmpi' do
+  destination intelmpi_installer_path
   mode '0744'
-  retries 3
-  retry_delay 5
   not_if { ::File.exist?(intelmpi_installation_path.to_s) }
 end
 
