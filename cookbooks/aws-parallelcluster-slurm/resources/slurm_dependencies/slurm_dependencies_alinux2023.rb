@@ -25,18 +25,11 @@ action :install_extra_dependencies do
   # We install into /usr (LIBDIR=/usr/lib64) so the shared library lands in the dynamic linker's
   # default search path.
 
-  # Construct URLs inside the action so that node attribute overrides (e.g. via
-  # ExtraChefAttributes) take effect at runtime.
-  http_parser_version = node['cluster']['http_parser']['version']
-  http_parser_url = "#{node['cluster']['http_parser']['base_url']}/v#{http_parser_version}.tar.gz"
+  http_parser_version = dependency_version('http_parser')
   http_parser_tarball = "#{node['cluster']['sources_dir']}/http-parser-#{http_parser_version}.tar.gz"
 
-  remote_file http_parser_tarball do
-    source http_parser_url
-    mode '0644'
-    retries 3
-    retry_delay 5
-    action :create_if_missing
+  dependency_download 'http_parser' do
+    destination http_parser_tarball
   end
 
   bash 'make install' do

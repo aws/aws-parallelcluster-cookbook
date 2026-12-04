@@ -12,6 +12,7 @@
 # limitations under the License.
 
 require 'spec_helper'
+require_relative '../../../../aws-parallelcluster-shared/libraries/dependencies'
 
 class ConvergeSlurmDependencies
   def self.setup(chef_run)
@@ -49,9 +50,8 @@ describe 'slurm_dependencies' do
   context "on amazon2023" do
     include_context 'converge slurm_dependencies', 'amazon', '2023'
 
-    # These constants reflect the values captured at resource-load time by slurm_dependencies_alinux2023.rb
-    # (they are resolved once from node defaults, not per-test overrides).
-    http_parser_version = '2.9.4'
+    # The version comes from the cookbook's dependencies.yaml.
+    http_parser_version = ParallelClusterDependencies.load['http_parser']['version']
     default_sources_dir = '/opt/parallelcluster/sources'
 
     it 'installs base packages' do
@@ -59,10 +59,8 @@ describe 'slurm_dependencies' do
     end
 
     it 'downloads http-parser tarball' do
-      is_expected.to create_if_missing_remote_file("#{default_sources_dir}/http-parser-#{http_parser_version}.tar.gz").with(
-        mode: '0644',
-        retries: 3,
-        retry_delay: 5
+      is_expected.to download_dependency_download('http_parser').with(
+        destination: "#{default_sources_dir}/http-parser-#{http_parser_version}.tar.gz"
       )
     end
 

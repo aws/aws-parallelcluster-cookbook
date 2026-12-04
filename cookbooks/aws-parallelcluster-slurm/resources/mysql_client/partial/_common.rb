@@ -34,15 +34,8 @@ action :create_source_link do
 end
 
 action_class do
-  def package_version
-    node['cluster']['mysql']['version']
-  end
-
-  def package_source_version
-    node['cluster']['mysql']['source_version']
-  end
-
+  # Public link to the MySQL source tarball hosted on pcluster S3 (GPL source offer).
   def package_source
-    "#{node['cluster']['mysql']['base_url']}/source/mysql-#{package_source_version}.tar.gz"
+    dependency_file_url('mysql_source')
   end
 end
