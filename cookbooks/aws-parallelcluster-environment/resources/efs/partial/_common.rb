@@ -3,7 +3,7 @@ unified_mode true
 default_action :install_utils
 
 def _efs_utils_version
-  node['cluster']['efs']['version']
+  dependency_version('efs')
 end
 
 # Tracked major line; the repo installs the newest release below the next major
