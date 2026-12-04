@@ -12,29 +12,25 @@
 # This file is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, express or implied.
 # See the License for the specific language governing permissions and limitations under the License.
 
-# Install the NVIDIA driver local-repo deb (downloaded earlier) and enroll its signing key.
-action :install_driver_repo do
-  dpkg_package driver_repo_package_name do
-    source driver_repo_package_path
-    retries 3
-    retry_delay 5
+action_class do
+  # Name of the package in a local-repo deb, e.g. cuda-repo-ubuntu2204-13-2-local
+  def local_repo_package_name(path)
+    shell_out!('dpkg-deb', '--field', path, 'Package').stdout.strip
   end
 
-  execute "Install keyring for #{driver_repo_package_name}" do
-    command "cp /var/#{driver_repo_package_name}/nvidia-driver-*-keyring.gpg /usr/share/keyrings/"
-  end
-end
+  # Install a local-repo deb (downloaded earlier) and enroll the signing key it ships under /var/<package>/.
+  # Its package name is in run_state[run_state_key].
+  def install_local_repo(path, run_state_key)
+    dpkg_package "Install #{::File.basename(path)}" do
+      package_name lazy { node.run_state[run_state_key] }
+      source path
+      retries 3
+      retry_delay 5
+    end
 
-# Install the CUDA local-repo deb (downloaded earlier) and enroll its signing key.
-action :install_cuda_repo do
-  dpkg_package cuda_repo_package_name do
-    source cuda_repo_package_path
-    retries 3
-    retry_delay 5
-  end
-
-  execute "Install keyring for #{cuda_repo_package_name}" do
-    command "cp /var/#{cuda_repo_package_name}/cuda-*-keyring.gpg /usr/share/keyrings/"
+    execute "Install keyring of #{::File.basename(path)}" do
+      command lazy { "cp /var/#{node.run_state[run_state_key]}/*-keyring.gpg /usr/share/keyrings/" }
+    end
   end
 end
 
@@ -58,22 +54,4 @@ end
 # directory, which makes the subsequent `apt-get update` fail.
 def local_repo_remove_action
   :purge
-end
-
-def arch_suffix
-  arm_instance? ? 'arm64' : 'amd64'
-end
-
-# NVIDIA driver local-repo installer deb file, e.g.
-# nvidia-driver-local-repo-ubuntu2204-580.105.08_1.0-1_amd64.deb
-def driver_repo_package_file
-  "#{driver_repo_package_name}_1.0-1_#{arch_suffix}.deb"
-end
-
-# CUDA local-repo installer deb file, e.g.
-# cuda-repo-ubuntu2204-13-0-local_13.0.2-580.95.05-1_amd64.deb (CUDA < 13.4)
-# cuda-repo-ubuntu2204-13-4-local_13.4.1-1_amd64.deb (CUDA >= 13.4)
-def cuda_repo_package_file
-  driver_part = cuda_driver_version_suffix ? "-#{cuda_driver_version_suffix}" : ''
-  "#{cuda_repo_package_name}_#{cuda_version}#{driver_part}-1_#{arch_suffix}.deb"
 end

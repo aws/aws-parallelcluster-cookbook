@@ -15,7 +15,7 @@
 unified_mode true
 default_action :setup
 
-property :nvidia_driver_version, String, default: node['cluster']['nvidia']['driver_version']
+property :nvidia_driver_version, String, default: lazy { dependency_version('nvidia_driver') }
 
 action :setup do
   return unless nvidia_driver_enabled?

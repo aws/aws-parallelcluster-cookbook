@@ -42,8 +42,8 @@ describe 'nvidia_driver:nvidia_driver_version' do
       chef_run.find_resource('nvidia_driver', 'setup')
     end
 
-    it 'defaults to the nvidia driver attribute' do
-      expect(resource.nvidia_driver_version).to eq(chef_run.node['cluster']['nvidia']['driver_version'])
+    it 'defaults to the dependencies.yaml nvidia driver version' do
+      expect(resource.nvidia_driver_version).to eq(chef_run.node['cluster']['nvidia_driver']['version'])
     end
   end
 end

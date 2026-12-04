@@ -22,7 +22,3 @@ use 'partial/_nvidia_dcgm_debian.rb'
 def _nvidia_dcgm_enabled
   _nvidia_enabled
 end
-
-def platform
-  "ubuntu#{node['platform_version'].delete('.')}"
-end

@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and limitations under the License.
 
 def gdrcopy_version
-  node['cluster']['nvidia']['gdrcopy']['version']
+  dependency_version('gdrcopy')
 end
 
 def gdrcopy_enabled?
@@ -30,10 +30,6 @@ end
 # and is installed to /usr/bin on all platforms.
 def gdrcopy_installed?
   ::File.exist?('/usr/bin/gdrcopy_sanity')
-end
-
-def gdrcopy_checksum
-  node['cluster']['nvidia']['gdrcopy']['sha256']
 end
 
 unified_mode true
@@ -57,13 +53,8 @@ action :setup do
     recursive true
   end
 
-  remote_file gdrcopy_tarball do
-    source gdrcopy_url
-    mode '0644'
-    retries 3
-    retry_delay 5
-    checksum gdrcopy_checksum
-    action :create_if_missing
+  dependency_download 'gdrcopy' do
+    destination gdrcopy_tarball
   end
 
   package_repos 'update package repos' do
@@ -126,8 +117,4 @@ end
 
 def gdrcopy_version_extended
   "#{gdrcopy_version}-1"
-end
-
-def gdrcopy_url
-  node['cluster']['nvidia']['gdrcopy']['base_url']
 end
