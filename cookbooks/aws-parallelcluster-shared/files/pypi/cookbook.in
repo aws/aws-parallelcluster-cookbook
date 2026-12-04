@@ -1,0 +1,10 @@
+# Cookbook virtualenv (aws-parallelcluster-platform::cookbook_virtualenv). Lock: cookbook.lock
+awscli
+boto3
+click
+jinja2
+jsonschema
+PyYAML
+requests
+retrying
+supervisor
