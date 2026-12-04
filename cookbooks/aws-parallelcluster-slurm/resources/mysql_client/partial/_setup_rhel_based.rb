@@ -17,21 +17,16 @@ action :setup do
   # Add MySQL source file
   action_create_source_link
 
-  # Download the individual MySQL community client RPMs from base_url and
-  # install them in a single yum transaction so interdependencies resolve.
-  # (Previously a single .tar.gz bundle was downloaded and extracted; the RPMs
-  # are now stored unbundled, so base_url can point at either the PCluster S3
-  # mirror or MySQL's public yum repo using ExtraChefAttributes.
-  rpm_files = mysql_rpm_filenames
-
-  rpm_files.each do |rpm|
-    remote_file "/tmp/#{rpm}" do
-      source "#{package_base_url}/#{rpm}"
-      mode '0644'
-      retries 3
-      retry_delay 5
-      action :create_if_missing
+  # Download the MySQL community client RPMs listed in dependencies.yaml for this OS and arch,
+  # then install them in a single yum transaction so interdependencies resolve.
+  rpm_files = dependency_files('mysql').map do |record|
+    rpm = "/tmp/#{ParallelClusterDependencies.file_name(record)}"
+    dependency_download "mysql #{::File.basename(rpm)}" do
+      dependency 'mysql'
+      file_record record
+      destination rpm
     end
+    rpm
   end
 
   bash 'Install MySQL packages' do
@@ -42,40 +37,5 @@ action :setup do
         set -e
         yum install -y #{rpm_files.join(' ')}
     MYSQL
-  end
-end
-
-action_class do
-  def el_version
-    platform_version = node['platform_version'].to_i
-    if platform_version == 2023
-      9
-    else
-      platform_version
-    end
-  end
-
-  def rpm_arch
-    arm_instance? ? 'aarch64' : 'x86_64'
-  end
-
-  def package_platform
-    "el/#{el_version}/#{rpm_arch}"
-  end
-
-  # base_url + platform path holding the individual RPMs.
-  def package_base_url
-    "#{node['cluster']['mysql']['base_url']}/#{package_platform}"
-  end
-
-  # MySQL community client RPM filenames for this platform/arch.
-  def mysql_rpm_components
-    %w(common client-plugins libs devel)
-  end
-
-  def mysql_rpm_filenames
-    mysql_rpm_components.map do |component|
-      "mysql-community-#{component}-#{node['cluster']['mysql']['version']}.el#{el_version}.#{rpm_arch}.rpm"
-    end
   end
 end
