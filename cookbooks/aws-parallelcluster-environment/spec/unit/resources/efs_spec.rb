@@ -37,7 +37,7 @@ describe 'efs:install_utils' do
         cached(:chef_run) do
           mock_already_installed(false)
           runner = runner(platform: platform, version: version, step_into: ['efs']) do |node|
-            node.override['cluster']['efs']['version'] = utils_version
+            node.override['cluster']['efs'] = { 'version' => utils_version, 'files' => [] }
             node.override['cluster']['sources_dir'] = sources_dir
           end
           ConvergeEfs.install_utils(runner)
@@ -68,7 +68,7 @@ describe 'efs:install_utils' do
         cached(:chef_run) do
           mock_already_installed(true)
           runner = runner(platform: platform, version: version, step_into: ['efs']) do |node|
-            node.override['cluster']['efs']['version'] = utils_version
+            node.override['cluster']['efs'] = { 'version' => utils_version, 'files' => [] }
           end
           ConvergeEfs.install_utils(runner)
         end
@@ -97,7 +97,7 @@ describe 'efs:install_utils' do
           allow_any_instance_of(Object).to receive(:aws_region).and_return(iso_region)
           allow_any_instance_of(Object).to receive(:aws_domain).and_return(iso_domain)
           runner = runner(platform: platform, version: version, step_into: ['efs']) do |node|
-            node.override['cluster']['efs']['version'] = utils_version
+            node.override['cluster']['efs'] = { 'version' => utils_version, 'files' => [] }
             node.override['cluster']['sources_dir'] = sources_dir
           end
           ConvergeEfs.install_utils(runner)
@@ -139,7 +139,7 @@ describe 'efs:install_utils' do
     cached(:chef_run) do
       mock_already_installed(false)
       runner = runner(platform: 'amazon', version: '2023', step_into: ['efs']) do |node|
-        node.override['cluster']['efs']['version'] = utils_version
+        node.override['cluster']['efs'] = { 'version' => utils_version, 'files' => [] }
       end
       ConvergeEfs.install_utils(runner)
     end
@@ -164,7 +164,7 @@ describe 'efs:install_utils' do
         cached(:chef_run) do
           mock_already_installed(false)
           runner = runner(platform: platform, version: version, step_into: ['efs']) do |node|
-            node.override['cluster']['efs']['version'] = utils_version
+            node.override['cluster']['efs'] = { 'version' => utils_version, 'files' => [] }
           end
           ConvergeEfs.install_utils(runner)
         end
@@ -186,7 +186,7 @@ describe 'efs:install_utils' do
         cached(:chef_run) do
           mock_already_installed(true)
           runner = runner(platform: platform, version: version, step_into: ['efs']) do |node|
-            node.override['cluster']['efs']['version'] = utils_version
+            node.override['cluster']['efs'] = { 'version' => utils_version, 'files' => [] }
           end
           ConvergeEfs.install_utils(runner)
         end
@@ -209,7 +209,7 @@ describe 'efs:install_utils' do
       context "with efs.skip_install #{skip_value.inspect} on #{platform}#{version}" do
         cached(:chef_run) do
           runner = runner(platform: platform, version: version, step_into: ['efs']) do |node|
-            node.override['cluster']['efs']['version'] = utils_version
+            node.override['cluster']['efs'] = { 'version' => utils_version, 'files' => [] }
             node.override['cluster']['efs']['skip_install'] = skip_value
           end
           ConvergeEfs.install_utils(runner)
@@ -231,7 +231,7 @@ describe 'efs:install_utils' do
       cached(:chef_run) do
         mock_already_installed(false)
         runner = runner(platform: platform, version: version, step_into: ['efs']) do |node|
-          node.override['cluster']['efs']['version'] = utils_version
+          node.override['cluster']['efs'] = { 'version' => utils_version, 'files' => [] }
           node.override['cluster']['efs']['skip_install'] = 'false'
         end
         ConvergeEfs.install_utils(runner)

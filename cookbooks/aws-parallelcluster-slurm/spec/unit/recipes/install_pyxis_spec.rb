@@ -23,14 +23,11 @@ describe 'aws-parallelcluster-slurm::install_pyxis' do
       cached(:cluster_exec_tmp_dir) { '/path/to/exec/tmp/dir' }
       cached(:pyxis_version) { '1.2.3' }
       cached(:pyxis_runtime_dir) { '/path/to/pyxis/runtime/dir' }
-      cached(:default_base_url) { "#{cluster_artifacts_s3_url}/dependencies/pyxis" }
 
       {
-        'default S3 base_url' => nil,
-        'base_url overridden via ExtraChefAttributes' => 'https://fake-public.example.DOMAIN/pyxis',
-      }.each do |scenario, override_url|
+        'the dependencies.yaml entry is used' => nil,
+      }.each do |scenario, _override_url|
         context "when #{scenario}" do
-          cached(:expected_base_url) { override_url || default_base_url }
           cached(:chef_run) do
             runner = runner(platform: platform, version: version) do |node|
               RSpec::Mocks.configuration.allow_message_expectations_on_nil = true
@@ -40,9 +37,12 @@ describe 'aws-parallelcluster-slurm::install_pyxis' do
               node.override['cluster']['examples_dir'] = cluster_examples_dir
               node.override['cluster']['slurm']['install_dir'] = slurm_install_dir
               node.override['cluster']['exec_tmp_dir'] = cluster_exec_tmp_dir
-              node.override['cluster']['pyxis']['version'] = pyxis_version
+              node.override['cluster']['pyxis'] = {
+                'version' => pyxis_version,
+                'files' => [{ 'vendor_url' => "https://github.com/NVIDIA/pyxis/archive/refs/tags/v#{pyxis_version}.tar.gz",
+                              'pcluster_s3_path' => "dependencies/pyxis/v#{pyxis_version}.tar.gz", 'sha256' => 'abc' }],
+              }
               node.override['cluster']['pyxis']['runtime_path'] = pyxis_runtime_dir
-              node.override['cluster']['pyxis']['base_url'] = override_url if override_url
             end
             allow_any_instance_of(Object).to receive(:nvidia_enabled?).and_return(true)
             allow_any_instance_of(Object).to receive(:nvidia_installed?).and_return(true)
@@ -50,12 +50,9 @@ describe 'aws-parallelcluster-slurm::install_pyxis' do
             runner.converge(described_recipe)
           end
 
-          it 'downloads Pyxis tarball from the expected URL' do
-            is_expected.to create_if_missing_remote_file("#{cluster_sources_dir}/pyxis-#{pyxis_version}.tar.gz").with(
-              source: "#{expected_base_url}/v#{pyxis_version}.tar.gz",
-              mode: '0644',
-              retries: 3,
-              retry_delay: 5
+          it 'downloads Pyxis tarball from dependencies.yaml' do
+            is_expected.to download_dependency_download('pyxis').with(
+              destination: "#{cluster_sources_dir}/pyxis-#{pyxis_version}.tar.gz"
             )
           end
 

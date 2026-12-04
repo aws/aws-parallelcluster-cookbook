@@ -91,19 +91,6 @@ end
 describe 'nvidia_dcgm:_nvidia_dcgm_enabled' do
   for_all_oses do |platform, version|
     context "on #{platform}#{version}" do
-      cached(:expected_platform) do
-        platforms = {
-          'amazon2023' => 'amzn2023',
-          'ubuntu22.04' => 'ubuntu2204',
-          'ubuntu24.04' => 'ubuntu2404',
-          'redhat8' => 'rhel8',
-          'redhat9' => 'rhel9',
-          'rocky8' => 'rhel8',
-          'rocky9' => 'rhel9',
-        }
-        platforms["#{platform}#{version}"]
-      end
-
       context 'when on arm and nvidia enabled' do
         cached(:resource) do
           allow_any_instance_of(Object).to receive(:arm_instance?).and_return(true)
@@ -116,10 +103,6 @@ describe 'nvidia_dcgm:_nvidia_dcgm_enabled' do
         end
         it "is enabled" do
           expect(resource._nvidia_dcgm_enabled).to eq(true)
-        end
-
-        it "returns correct platform for download URL" do
-          expect(resource.platform).to eq(expected_platform)
         end
       end
 
@@ -136,10 +119,6 @@ describe 'nvidia_dcgm:_nvidia_dcgm_enabled' do
 
         it "is enabled" do
           expect(resource._nvidia_dcgm_enabled).to eq(true)
-        end
-
-        it "returns correct platform for download URL" do
-          expect(resource.platform).to eq(expected_platform)
         end
       end
 
@@ -162,6 +141,15 @@ describe 'nvidia_dcgm:_nvidia_dcgm_enabled' do
   end
 end
 
+dcgm_dependency = {
+  'version' => '4.8.0-2',
+  'files' => %w(x86_64 aarch64).product(%w(core cuda)).map do |arch, component|
+    { 'arch' => arch,
+      'vendor_url' => "https://developer.download.nvidia.com/compute/cuda/repos/x/#{component}-#{arch}.pkg",
+      'pcluster_s3_path' => "dependencies/nvidia_dcgm/x/#{component}-#{arch}.pkg", 'sha256' => 'abc' }
+  end,
+}
+
 describe 'nvidia_dcgm:setup' do
   for_all_oses do |platform, version|
     context "on #{platform}#{version}" do
@@ -176,7 +164,7 @@ describe 'nvidia_dcgm:setup' do
         cached(:node) { chef_run.node }
 
         it 'does not install datacenter gpu manager' do
-          is_expected.not_to run_bash('Install datacenter-gpu-manager')
+          is_expected.not_to run_bash('Install DCGM')
         end
       end
 
@@ -186,7 +174,9 @@ describe 'nvidia_dcgm:setup' do
             allow(res).to receive(:_nvidia_enabled).and_return(true)
             allow(res).to receive(:dcgmi_installed?).and_return(false)
           end
-          runner(platform: platform, version: version, step_into: ['nvidia_dcgm'])
+          runner(platform: platform, version: version, step_into: ['nvidia_dcgm']) do |node|
+            node.override['cluster']['dcgm'] = dcgm_dependency
+          end
         end
 
         context 'and it is an arm instance' do
@@ -195,9 +185,16 @@ describe 'nvidia_dcgm:setup' do
             ConvergeNvidiaDcgm.setup(chef_run)
           end
 
-          it 'installs datacenter gpu manager' do
-            is_expected.to run_bash('Install datacenter-gpu-manager-4-core')
-            is_expected.to run_bash('Install datacenter-gpu-manager-4-cuda13')
+          it 'downloads and installs the dependencies.yaml DCGM packages' do
+            sources_dir = chef_run.node['cluster']['sources_dir']
+            %w(core cuda).each do |component|
+              is_expected.to download_dependency_download("dcgm #{component}-x86_64.pkg").with(
+                dependency: 'dcgm', destination: "#{sources_dir}/#{component}-x86_64.pkg"
+              )
+            end
+            installer = platform == 'ubuntu' ? 'dpkg -i' : 'yum install -y'
+            is_expected.to run_bash('Install DCGM')
+              .with_code(%r{#{installer} #{sources_dir}/core-x86_64.pkg #{sources_dir}/cuda-x86_64.pkg})
           end
         end
 
@@ -228,83 +225,7 @@ describe 'nvidia_dcgm:setup' do
         end
 
         it 'does not install datacenter gpu manager' do
-          is_expected.not_to run_bash('Install datacenter-gpu-manager-4-core')
-          is_expected.not_to run_bash('Install datacenter-gpu-manager-4-cuda13')
-          is_expected.not_to run_bash('Install datacenter-gpu-manager')
-        end
-      end
-    end
-  end
-end
-
-# Tests for the NVIDIA library helpers nvidia_package_url and nvidia_repo_arch
-# as exercised through DCGM download URL construction.
-#
-# Helpers verified:
-#   - nvidia_package_url(base_url, platform, filename): builds {base_url}/{platform}/{filename}
-#     for the default S3 mirror and {base_url}/{platform}/{arch}/{filename} for the public
-#     NVIDIA repo.
-#   - nvidia_repo_arch: returns 'sbsa' for ARM and 'x86_64' for non-ARM.
-describe 'nvidia_dcgm download URL construction' do
-  S3_ARTIFACTS_URL = 'https://REGION-aws-parallelcluster.s3.REGION.AWS_DOMAIN'.freeze
-  S3_DCGM_BASE_URL = "#{S3_ARTIFACTS_URL}/dependencies/nvidia_dcgm".freeze
-  PUBLIC_NVIDIA_BASE_URL = 'https://fake-public.example.DOMAIN/compute/cuda/repos'.freeze
-  DCGM_VERSION = '9.9.9-1'.freeze # any non-3.x version exercises the 4-core / 4-cudaXX package path
-
-  PLATFORM_DIRS = {
-    'amazon2023' => 'amzn2023',
-    'ubuntu22.04' => 'ubuntu2204',
-    'ubuntu24.04' => 'ubuntu2404',
-    'redhat8' => 'rhel8',
-    'redhat9' => 'rhel9',
-    'rocky8' => 'rhel8',
-    'rocky9' => 'rhel9',
-  }.freeze
-
-  for_all_oses do |platform, version|
-    debian = (platform == 'ubuntu')
-    ext = debian ? 'deb' : 'rpm'
-    package_join = debian ? '_' : '-'
-    arch_join = debian ? '_' : '.'
-    expected_platform = PLATFORM_DIRS["#{platform}#{version}"]
-    expected_filename = "datacenter-gpu-manager-4-core-#{DCGM_VERSION}.#{ext}"
-
-    [false, true].each do |arm|
-      arch_suffix = if debian
-                      arm ? 'arm64' : 'amd64'
-                    else
-                      arm ? 'aarch64' : 'x86_64'
-                    end
-      package_filename = "datacenter-gpu-manager-4-core#{package_join}#{DCGM_VERSION}#{arch_join}#{arch_suffix}.#{ext}"
-
-      [
-        ['default S3 base_url',
-         S3_DCGM_BASE_URL,
-         "#{S3_DCGM_BASE_URL}/#{expected_platform}/#{package_filename}"],
-        ['overridden public base_url',
-         PUBLIC_NVIDIA_BASE_URL,
-         "#{PUBLIC_NVIDIA_BASE_URL}/#{expected_platform}/#{arm ? 'sbsa' : 'x86_64'}/#{package_filename}"],
-      ].each do |scenario, base_url, expected_source|
-        context "on #{platform}#{version} #{arm ? 'ARM' : 'x86_64'} with #{scenario}" do
-          cached(:chef_run) do
-            stubs_for_resource('nvidia_dcgm') do |res|
-              allow(res).to receive(:_nvidia_dcgm_enabled).and_return(true)
-              allow(res).to receive(:dcgmi_installed?).and_return(false)
-            end
-            allow_any_instance_of(Object).to receive(:arm_instance?).and_return(arm)
-            runner = runner(platform: platform, version: version, step_into: ['nvidia_dcgm']) do |node|
-              node.override['cluster']['artifacts_s3_url'] = S3_ARTIFACTS_URL
-              node.override['cluster']['nvidia']['dcgm_base_url'] = base_url
-              node.override['cluster']['nvidia']['dcgm_version'] = DCGM_VERSION
-            end
-            ConvergeNvidiaDcgm.setup(runner, nvidia_enabled: true)
-          end
-
-          it 'downloads from the expected URL' do
-            expect(chef_run).to create_if_missing_remote_file(
-              "#{chef_run.node['cluster']['sources_dir']}/#{expected_filename}"
-            ).with(source: expected_source)
-          end
+          is_expected.not_to run_bash('Install DCGM')
         end
       end
     end

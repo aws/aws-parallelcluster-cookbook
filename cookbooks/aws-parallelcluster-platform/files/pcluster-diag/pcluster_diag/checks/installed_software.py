@@ -94,6 +94,9 @@ class InstalledOsPackages(Check):
 class _Component(NamedTuple):
     """A critical software component, whose installed version is compared with the one at ``attribute_path``.
 
+    ``attribute_path`` is the dependencies.yaml entry (cookbook 3.17.0 and later); ``legacy_attribute_path`` is where
+    older cookbooks recorded the version, read when the first is missing.
+
     ``installed_version`` is the probe returning its installed version. ``kernel_module`` is the kernel module the
     component installs, if any.
     """
@@ -102,6 +105,7 @@ class _Component(NamedTuple):
     attribute_path: Tuple[str, ...]
     installed_version: Callable[[], Optional[str]]
     kernel_module: Optional[str] = None
+    legacy_attribute_path: Optional[Tuple[str, ...]] = None
 
 
 class CriticalSoftwareVersions(Check):
@@ -171,6 +175,8 @@ class CriticalSoftwareVersions(Check):
         components = self._components(context, errors, infos)
         for component in components:
             expected = attribute(attributes, *component.attribute_path)
+            if expected is None and component.legacy_attribute_path:
+                expected = attribute(attributes, *component.legacy_attribute_path)
             if not expected:
                 infos.append(self.NOT_CHECKED.format(component.name, "the node attributes do not record its version"))
                 details.append(_software_details(component.name, status=_NOT_CHECKED))
@@ -256,16 +262,23 @@ class CriticalSoftwareVersions(Check):
         components += [
             _Component(
                 _NVIDIA_DRIVER,
-                ("cluster", "nvidia", "driver_version"),
+                ("cluster", "nvidia_driver", "version"),
                 software_versions.nvidia_driver_version,
                 NVIDIA_DRIVER_KERNEL_MODULE,
+                legacy_attribute_path=("cluster", "nvidia", "driver_version"),
             ),
-            _Component("CUDA", ("cluster", "nvidia", "cuda", "version"), software_versions.cuda_version),
+            _Component(
+                "CUDA",
+                ("cluster", "cuda", "version"),
+                software_versions.cuda_version,
+                legacy_attribute_path=("cluster", "nvidia", "cuda", "version"),
+            ),
             _Component(
                 "NVIDIA GDRCopy",
-                ("cluster", "nvidia", "gdrcopy", "version"),
+                ("cluster", "gdrcopy", "version"),
                 software_versions.gdrcopy_version,
                 GDRCOPY_KERNEL_MODULE,
+                legacy_attribute_path=("cluster", "nvidia", "gdrcopy", "version"),
             ),
         ]
         return components

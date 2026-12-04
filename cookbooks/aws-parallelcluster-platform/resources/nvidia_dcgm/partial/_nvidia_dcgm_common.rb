@@ -37,7 +37,3 @@ end
 def dcgmi_installed?
   ::File.exist?('/usr/bin/dcgmi')
 end
-
-def package_version
-  node['cluster']['nvidia']['dcgm_version']
-end
