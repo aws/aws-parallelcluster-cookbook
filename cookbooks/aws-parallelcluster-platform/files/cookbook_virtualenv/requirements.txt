@@ -1,3 +1,5 @@
+# Cookbook virtualenv (aws-parallelcluster-platform::cookbook_virtualenv): the only list of its packages.
+# The dependency pipeline compiles it to aws-parallelcluster-shared/files/pypi/cookbook.lock, the wheel bundle.
 boto3
 supervisor
 requests

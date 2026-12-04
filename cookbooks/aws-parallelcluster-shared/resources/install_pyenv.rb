@@ -13,14 +13,10 @@ property :user, String
 default_action :run
 
 action :run do
-  python_version = new_resource.python_version || node['cluster']['python-version']
-  python_url = "#{node['cluster']['artifacts_s3_url']}/dependencies/python/Python-#{python_version}.tgz"
-
-  # Use python.org for non-isolated regions when:
-  # - python_version is explicitly set, OR
-  # - install_python_from_internet is enabled (for testing new Python versions)
-  if !aws_region.start_with?("us-iso") && (new_resource.python_version || node['cluster']['install_python_from_internet'])
-    python_url = "https://www.python.org/ftp/python/#{python_version}/Python-#{python_version}.tgz"
+  # Python comes from dependencies.yaml; installing another version needs an override of that entry.
+  python_version = dependency_version('python')
+  if new_resource.python_version && new_resource.python_version != python_version
+    raise "install_pyenv: Python #{new_resource.python_version} is not the dependencies.yaml version #{python_version}"
   end
 
   if new_resource.user_only
@@ -34,12 +30,8 @@ action :run do
     recursive true
   end
 
-  remote_file "#{prefix}/Python-#{python_version}.tgz" do
-    source python_url
-    mode '0644'
-    retries 3
-    retry_delay 5
-    action :create_if_missing
+  dependency_download 'python' do
+    destination "#{prefix}/Python-#{python_version}.tgz"
   end
 
   user = new_resource.user || 'root'
