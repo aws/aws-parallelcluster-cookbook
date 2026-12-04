@@ -13,38 +13,6 @@
 # This file is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, express or implied.
 # See the License for the specific language governing permissions and limitations under the License.
 
-def dcv_sha256sum
-  if arm_instance?
-    case el_string
-    when "amzn2023"
-      # ALINUX2023
-      "f32d25efc9e15249f2f19622d381d579c15c6fe70cffc437d91b64fc72927065"
-    when "el8"
-      # RHEL and Rocky8
-      '1cba868399eb072b5c4b38dc6280ec81bad7b5cee064a65d45375e336a985138'
-    when "el9"
-      # RHEL and Rocky9
-      '29876a1df890cded7fe25bc9cf71709013c8d7952b8cf918485f92152110bd86'
-    else
-      ''
-    end
-  else
-    case el_string
-    when "amzn2023"
-      # ALINUX2023
-      "2e698abfd3b207b41dbfbbe3dc9512abac338b8ecf227bb01d53aafcd62ea855"
-    when "el8"
-      # RHEL and Rocky8
-      '2e09c2126d77b9726f02abb4655dce982c6ef29089de4f488e939747645ddf16'
-    when "el9"
-      # RHEL and Rocky9
-      '8429668d63dc86f668c8f53f8b681c381e9948ec0dd067a29d3dd843576cc593'
-    else
-      ''
-    end
-  end
-end
-
 def el_string
   if platform?('amazon')
     "amzn#{node['platform_version'].to_i}"
@@ -53,24 +21,20 @@ def el_string
   end
 end
 
-def dcv_package
-  "nice-dcv-#{node['cluster']['dcv']['version']}-#{el_string}-#{dcv_url_arch}"
-end
-
 def dcv_server
-  "nice-dcv-server-#{node['cluster']['dcv']['server']['version']}.#{el_string}.#{dcv_url_arch}.rpm"
+  dcv_package_file('nice-dcv-server')
 end
 
 def xdcv
-  "nice-xdcv-#{node['cluster']['dcv']['xdcv']['version']}.#{el_string}.#{dcv_url_arch}.rpm"
+  dcv_package_file('nice-xdcv')
 end
 
 def dcv_web_viewer
-  "nice-dcv-web-viewer-#{node['cluster']['dcv']['web_viewer']['version']}.#{el_string}.#{dcv_url_arch}.rpm"
+  dcv_package_file('nice-dcv-web-viewer')
 end
 
 def dcv_gl
-  "nice-dcv-gl-#{node['cluster']['dcv']['gl']['version']}.#{el_string}.#{dcv_url_arch}.rpm"
+  dcv_package_file('nice-dcv-gl')
 end
 
 action_class do
