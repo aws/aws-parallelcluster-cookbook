@@ -20,6 +20,36 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   storage, or leave the permissions of the file system unchanged when `SetPermissions` is `false`.
 
 **CHANGES**
+- Read every third-party dependency (versions, file names, URLs and checksums) from
+  `cookbooks/aws-parallelcluster-shared/files/dependencies.yaml`, and check the sha256 of every file downloaded at
+  AMI build time. Each dependency is an entry under `cluster.<name>` (e.g. `cluster.efa`, `cluster.cuda`,
+  `cluster.dcgm`, `cluster.nvidia_driver`); to install another version through
+  `DevSettings/Cookbook/ExtraChefAttributes`, override its version and the files the node installs, e.g.
+  `{"cluster": {"efa": {"version": "1.52.0", "files": [{"download_url": "...", "sha256": "..."}]}}}`.
+  The former version, checksum and URL attributes (e.g. `cluster.efa.sha256`, `cluster.nvidia.driver_version`,
+  `cluster.munge.munge_version`, `cluster.slurm.base_url` for releases) are removed, and `pcluster` validation
+  fails when one is set. `cluster.intelmpi.version` now holds the full version (e.g. `2021.19.2.17`) and
+  `cluster.mysql.version` the version without the package release (`8.4.13`, formerly `8.4.13-1`). An override's
+  file may omit its `sha256` when it has its own `download_url`; it is then downloaded without a check.
+  `cluster.install_python_from_internet` is removed: Python and the PyPI packages of the virtual environments
+  always come from dependencies.yaml.
+- Build Slurm from its release tarball (`slurm-<x.y.z>.tar.bz2`) instead of the GitHub tag archive.
+- Upgrade Slurm to version 25.11.9 (from 25.11.8).
+- Upgrade EFA installer to 1.52.0 (from 1.51.0).
+  - Efa-driver: efa-3.4.0
+  - Efa-config: efa-config-1.18-1
+  - Efa-profile: efa-profile-1.7-1
+  - Libfabric-aws: libfabric-aws-2.7.0amzn4.0-1
+  - Rdma-core: rdma-core-65.0-1
+  - Open MPI: openmpi40-aws-4.1.8-1 and openmpi50-aws-5.0.11-11
+- Upgrade NVIDIA driver, Fabric Manager, and IMEX to version 595.112.13 (from 595.112.07).
+- Upgrade Intel MPI to version 2021.19.2.17 (from 2021.18.0.749).
+- Upgrade Arm Performance Libraries (ArmPL) to version 26.07 (from 26.01.1).
+- Upgrade GDRCopy to version 2.7 (from 2.6).
+- Upgrade amazon-efs-utils to version 3.4.0 (from 3.3.5).
+- Upgrade aws-cfn-bootstrap to version 2.0-42 (from 2.0-40).
+- Rebuild the PyPI dependencies of the cookbook, node and cfn-bootstrap virtual environments from hash-locked
+  requirements.
 - Run the GPU health check only on the GPUs allocated to the job, to avoid interfering with other jobs on the node,
   and run the checks of concurrent jobs at the same time instead of skipping them. Concurrent checks require the
   `nvidia-dcgm` service not to be running.
