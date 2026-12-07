@@ -27,6 +27,9 @@ if node['cluster']['node_type'] == 'HeadNode'
     user 'root'
     group 'root'
     code <<-EOH
+      # rsync applies the mode and owner of the backup directory to /home: keep the ones set when mounting /home
+      chmod --reference=/home #{node['cluster']['exec_tmp_dir']}/home
+      chown --reference=/home #{node['cluster']['exec_tmp_dir']}/home
       rsync -a --ignore-existing #{node['cluster']['exec_tmp_dir']}/home/ /home
       diff_output=$(diff -r #{node['cluster']['exec_tmp_dir']}/home/ /home)
       if [[ $diff_output != *"Only in #{node['cluster']['exec_tmp_dir']}/home"* ]]; then
