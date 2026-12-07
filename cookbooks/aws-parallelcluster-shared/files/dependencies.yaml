@@ -17,16 +17,28 @@ dependencies:
     license: LicenseRef-Arm-EULA
     verify: none
     files:
-    - os: [amzn2023, rhel8, rocky8, rhel9, rocky9]
+    - os: [amzn2023, rhel9, rocky9]
       arch: aarch64
       vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.01.1/arm-performance-libraries_26.01.1_rpm_gcc.tar
-      pcluster_s3_path: armpl/arm-performance-libraries_26.01.1_rpm_gcc.tar
+      pcluster_s3_path: armpl/RHEL-9/arm-performance-libraries_26.01.1_rpm_gcc.tar
       sha256: "c1206132a02e9ddd476862e63c97f7a3cfe79281788db1d107cd5aa7287c7c8a"
       crc64nvme: "Ocg6WKa/Tko="
-    - os: [ubuntu2204, ubuntu2404, ubuntu2604]
+    - os: [rhel8, rocky8]
+      arch: aarch64
+      vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.01.1/arm-performance-libraries_26.01.1_rpm_gcc.tar
+      pcluster_s3_path: armpl/RHEL-8/arm-performance-libraries_26.01.1_rpm_gcc.tar
+      sha256: "c1206132a02e9ddd476862e63c97f7a3cfe79281788db1d107cd5aa7287c7c8a"
+      crc64nvme: "Ocg6WKa/Tko="
+    - os: [ubuntu2204]
       arch: aarch64
       vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.01.1/arm-performance-libraries_26.01.1_deb_gcc.tar
-      pcluster_s3_path: armpl/arm-performance-libraries_26.01.1_deb_gcc.tar
+      pcluster_s3_path: armpl/Ubuntu-22.04/arm-performance-libraries_26.01.1_deb_gcc.tar
+      sha256: "97bea9a6b873d7fbbe0f85150ff32fdc1d08cb3bd012ab79e687a595eb90141f"
+      crc64nvme: "3bsl14POuXc="
+    - os: [ubuntu2404]
+      arch: aarch64
+      vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.01.1/arm-performance-libraries_26.01.1_deb_gcc.tar
+      pcluster_s3_path: armpl/Ubuntu-24.04/arm-performance-libraries_26.01.1_deb_gcc.tar
       sha256: "97bea9a6b873d7fbbe0f85150ff32fdc1d08cb3bd012ab79e687a595eb90141f"
       crc64nvme: "3bsl14POuXc="
   cfn_bootstrap:
@@ -430,18 +442,18 @@ dependencies:
       crc64nvme: "iKYlLhyYmGo="
   efa:
     track: "latest"
-    version: "1.52.0"
+    version: "1.51.0"
     license: LicenseRef-AWS-EFA-Installer
     verify: gpg
     files:
-    - vendor_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
-      download_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
-      signature: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz.sig
-      sha256: "e44af72a7916c0f2820393985d45ce9f791598a37c3b19d0dcdea7a22981b569"
+    - vendor_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.51.0.tar.gz
+      download_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.51.0.tar.gz
+      signature: https://efa-installer.amazonaws.com/aws-efa-installer-1.51.0.tar.gz.sig
+      sha256: "83993044fa4df3dc2f8b5c2f7051d61b9689441be023a2c92ea51d3f53f2465c"
       crc64nvme: null
   efs_utils:
     track: "3.x"
-    version: "3.4.0"
+    version: "3.3.5"
     license: MIT
     verify: none
     files: []
@@ -606,15 +618,15 @@ dependencies:
       crc64nvme: "w+dOxIePdJ8="
   intel_mpi:
     track: "latest"
-    version: "2021.19.2.17"
+    version: "2021.18.0.749"
     license: LicenseRef-Intel-Simplified-Software-License
     verify: none
     files:
     - arch: x86_64
-      vendor_url: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/15ffbb84-3a9e-4e7b-8e90-a94e54b6c32b/intel-mpi-2021.19.2.17_offline.sh
-      pcluster_s3_path: impi/intel-mpi-2021.19.2.17_offline.sh
-      sha256: "e705da0eeedd05e0667cba5c84b6dba42057c298abd8d8481c1a8f9782f923fb"
-      crc64nvme: "dnsqcoQHgXQ="
+      vendor_url: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/15ffbb84-3a9e-4e7b-8e90-a94e54b6c32b/intel-mpi-2021.18.0.749_offline.sh
+      pcluster_s3_path: impi/intel-mpi-2021.18.0.749_offline.sh
+      sha256: "a2afb95b3b9f85b9ddd32171e940a7b7cc02d7bbd6dca9d77a7bd405f3d62b73"
+      crc64nvme: "aXAHP4w8Zw0="
   libjwt:
     track: "1.x"
     version: "1.18.4"
@@ -750,70 +762,70 @@ dependencies:
       crc64nvme: "2K0MNa09hMQ="
   nvidia_driver:
     track: "595.x"
-    version: "595.112.13"
+    version: "595.112.07"
     license: LicenseRef-NVIDIA-Driver-EULA
     verify: none
     files:
     - os: [amzn2023]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
-      sha256: "3afc8fb264d523377fb202df2b4d20c0d2fae0091b46792564525e5b62d1738e"
-      crc64nvme: "ngv2rL3wfmc="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-amzn2023-595.112.07-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.07-1.0-1.x86_64.rpm
+      sha256: "f55b02217ced69f13d8be8f4f87fd1068dc96f59e7d2f60899b99e27955d259e"
+      crc64nvme: "fHctXWPY1Qk="
     - os: [amzn2023]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
-      sha256: "417dc8ec749734343d2579863c395039e328bdda6ff36f591c43bbdd274a9cf5"
-      crc64nvme: "YSUcjAqsUoQ="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-amzn2023-595.112.07-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.07-1.0-1.aarch64.rpm
+      sha256: "ddda20f5a23e3206d1e43b0d60e5114e541d6b8d532f4977ec63eac65b1b2beb"
+      crc64nvme: "AozVKPzWa8M="
     - os: [rhel8, rocky8]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
-      sha256: "a19d52847d7ad22bba689c7ee9df0c7d079d65c5e1c453a5e353e6bc67985151"
-      crc64nvme: "GAqY40JGbbI="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-rhel8-595.112.07-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.07-1.0-1.x86_64.rpm
+      sha256: "5eb8c110bfdb7b66def35b2037c445a6a5f1a127d336d95509d64db1ece87b81"
+      crc64nvme: "HEBEnv/+Eks="
     - os: [rhel8, rocky8]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
-      sha256: "ec4ba6ddcc280cd7096b75fcb2ccac14329ec000d1b507353159502a6bfbd829"
-      crc64nvme: "0i2dRZWGPqY="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-rhel8-595.112.07-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.07-1.0-1.aarch64.rpm
+      sha256: "6f389cf862b823c1915f0bcd7d7701ad31f09767f89fc81fabcd22120e52abcf"
+      crc64nvme: "sGQomxpSxYI="
     - os: [rhel9, rocky9]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
-      sha256: "b9c10d4dc9959aecf1b94dd41783df450cd463f5d47cf1eedf4c939e0531e58e"
-      crc64nvme: "XG/wYe1iUwg="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-rhel9-595.112.07-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.07-1.0-1.x86_64.rpm
+      sha256: "9bc612538148273091708ebcee6a7b6f2448a829e523f4efeb25e4e06a637037"
+      crc64nvme: "jFYxVYjnB4I="
     - os: [rhel9, rocky9]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
-      sha256: "fd9346e5f7af8f4a1cb6264b09e5901ceac780c1756b7507b648fe0dab4828cb"
-      crc64nvme: "oEdw4x+JGAs="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-rhel9-595.112.07-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.07-1.0-1.aarch64.rpm
+      sha256: "dc572ca1c7e367d7e5fc51b902838868fa7cecc8c883ae808f169c2f5f5ef0ba"
+      crc64nvme: "uGnXFYRP1eA="
     - os: [ubuntu2204]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
-      sha256: "eef34f65b40673996e795c19394f55aa3a71da2abac8b4d4cf6fa09d214a8d7b"
-      crc64nvme: "2+cJLlwAWWs="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.07_1.0-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.07_1.0-1_amd64.deb
+      sha256: "44f909e19e782ec0fdd18e09168c920eb2d74e12a0dc0849fe1781574d844f27"
+      crc64nvme: "dAUlgPrEliA="
     - os: [ubuntu2204]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_arm64.deb
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_arm64.deb
-      sha256: "e31b4ab5f42cd564516c03c49b1695efaa43f89d397af784e6d2990cb3c904b4"
-      crc64nvme: "OmWKxaylTO0="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.07_1.0-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.07_1.0-1_arm64.deb
+      sha256: "2b81787f811070c65d273b19d6b23bc0b680122e620cd478d11d7a8044676bb8"
+      crc64nvme: "eEtJGVYNQJU="
     - os: [ubuntu2404]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_amd64.deb
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_amd64.deb
-      sha256: "db9a475c1941b0da904589d5fce33ee99a7fc75ba4ed4804081b9a18e7775548"
-      crc64nvme: "vAXKCCR8UaM="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.07_1.0-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.07_1.0-1_amd64.deb
+      sha256: "fe7aaf4df7430c3c081dc6ddfb6c44b74eef323fc88a452d72de349f839c509e"
+      crc64nvme: "L68BH3wvNzo="
     - os: [ubuntu2404]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_arm64.deb
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_arm64.deb
-      sha256: "e437376d6bf3f2878f783b085a1818f83f22b05bbdf446c115d7b14490d28784"
-      crc64nvme: "qiqnRDbICi8="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.07_1.0-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.07_1.0-1_arm64.deb
+      sha256: "44839ad2750fc2be84c23c937d041f9bd1bdd258cd0248a6f07b805bd753a0a1"
+      crc64nvme: "yLazSnk+qkQ="
   pmix:
     track: "5.0.x"
     version: "5.0.11"
@@ -825,56 +837,47 @@ dependencies:
       sha256: "11d91183c4fd77117d9e7f186a1f4fde182895314b18fc5783fee7e2e5595e88"
       crc64nvme: "dRuNNCC7be0="
   pypi_cfn:
-    version: "2026.12.03-642941a8"
+    version: "published-3.14"
     license: NOASSERTION
     verify: pypi
     lock: pypi/cfn.lock
-    lock_sha256: "af549e1ff2741f15e8c317e7d30b8a7661466dc9197f4d7d15cae972a175009c"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-642941a8-cfn.tgz
-      build: pypi_bundle
-      sha256: "59d1b951bd7fb088a6438c1786aa0ba26d5e9cb3e8ca12eed81d0929b008d47e"
-      crc64nvme: "K3xch+tAU94="
+      pcluster_s3_path: dependencies/PyPi/x86_64/pypi-cfn-dependencies-3.14-x86_64.tgz
+      sha256: "b08d3533de5bcafb0609596ce8d617b8dd027c95d5f5269f02c36d830cc54365"
+      crc64nvme: "5srZjAxrAfg="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.03-642941a8-cfn.tgz
-      build: pypi_bundle
-      sha256: "59d1b951bd7fb088a6438c1786aa0ba26d5e9cb3e8ca12eed81d0929b008d47e"
-      crc64nvme: "K3xch+tAU94="
+      pcluster_s3_path: dependencies/PyPi/aarch64/pypi-cfn-dependencies-3.14-aarch64.tgz
+      sha256: "e9d32c447b00e721bb77978ed47e4454caf83ea047523ad28bf4786e4e3d6bd7"
+      crc64nvme: "9NI/+S+TjIk="
   pypi_cookbook:
-    version: "2026.12.07-33eab814"
+    version: "published-3.14"
     license: NOASSERTION
     verify: pypi
     lock: pypi/cookbook.lock
-    lock_sha256: "33eab81443ff7e79e8790ee84f7f5b354c5112ca8e28e298e6d51c137264bf14"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.07-33eab814-cookbook.tgz
-      build: pypi_bundle
-      sha256: "2e8ddb50e1112c552eb1103473e9a1972f3cfef3dbeb7e99b8047d9ada5d34ef"
-      crc64nvme: "BeBsA17bOxQ="
+      pcluster_s3_path: dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
+      sha256: "65f173d33f1f17ac091b6efddb95c51e12a890ee0498fec841616b2c5cf8aeac"
+      crc64nvme: "pY1WXDYhnIA="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.07-33eab814-cookbook.tgz
-      build: pypi_bundle
-      sha256: "702c68a2f00c6664a5e129a872c52fd6bea3dd23b972619aa53e24eecb20b138"
-      crc64nvme: "5mCQvQxY4RM="
+      pcluster_s3_path: dependencies/PyPi/aarch64/pypi-cookbook-dependencies-3.14-aarch64.tgz
+      sha256: "9e3f041bec70783e66b33d26fabff9b51e329d949eae9b77039d9a96a8b072db"
+      crc64nvme: "rmOzlfyTCG4="
   pypi_node:
-    version: "2026.12.03-16769e68"
+    version: "published-3.14"
     license: NOASSERTION
     verify: pypi
     lock: pypi/node.lock
-    lock_sha256: "05b1c98c1299a1bd0c3cbe494a0c16f1104776b8c8a6a2b321209ac0b1911d7f"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-16769e68-node.tgz
-      build: pypi_bundle
-      sha256: "d5870144494f9aadb03ef5e9f8aa64a55f174671d6169a62d80d28e718b69cec"
-      crc64nvme: "6QzUxx8zpIY="
+      pcluster_s3_path: dependencies/PyPi/x86_64/pypi-node-dependencies-3.14-x86_64.tgz
+      sha256: "6518c40225833a4fc5a020fd5ead7c330d461a2353b68e6509ad652ac38b0458"
+      crc64nvme: "LmwQwejJUB8="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.03-16769e68-node.tgz
-      build: pypi_bundle
-      sha256: "d5870144494f9aadb03ef5e9f8aa64a55f174671d6169a62d80d28e718b69cec"
-      crc64nvme: "6QzUxx8zpIY="
+      pcluster_s3_path: dependencies/PyPi/aarch64/pypi-node-dependencies-3.14-aarch64.tgz
+      sha256: "54516ee5bf78bdc98179ce2aa8c17daea5f811a6c4804730a2d52a8c636348ec"
+      crc64nvme: "eLwIcoMs2Bw="
   python:
     track: "3.14.x"
     version: "3.14.10"
@@ -898,15 +901,14 @@ dependencies:
       crc64nvme: "6WqGTAF9g3s="
   slurm:
     track: "25-11.x"
-    version: "25-11-9-1"
+    version: "25-11-8-1"
     license: LicenseRef-GPL-2.0-with-OpenSSL-exception
     verify: sha_file
     files:
-    - vendor_url: https://github.com/SchedMD/slurm/releases/download/slurm-25-11-9-1/slurm-25.11.9.tar.bz2
-      pcluster_s3_path: dependencies/slurm/slurm-25.11.9.tar.bz2
-      checksum_url: https://download.schedmd.com/slurm/SHA256
-      sha256: "d238138c6c029045f3764b75f142171266992d07f47970e089fae386b1031cdb"
-      crc64nvme: "8l5naY3waYc="
+    - vendor_url: https://github.com/SchedMD/slurm/archive/slurm-25-11-8-1.tar.gz
+      pcluster_s3_path: dependencies/slurm/slurm-25-11-8-1.tar.gz
+      sha256: "f0931ef293563fb2277cdd5307c5bb2ef934ac254118a8e1a6add50bdc040340"
+      crc64nvme: "VzHl7QgYbWQ="
   stunnel:
     track: "latest"
     version: "5.82"
