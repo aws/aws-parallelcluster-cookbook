@@ -18,10 +18,12 @@ iam_array = node['cluster']['efs_iam_authorizations'].split(',')
 access_point_id_array = node['cluster']['efs_access_point_ids'].split(',')
 mode_array = node['cluster']['efs_mount_dir_permissions'].split(',')
 
-# Identify the previously mounted filesystems and remove them from the set of filesystems to mount
-shared_dir_array.each_with_index do |dir, index|
+# Identify the previously mounted filesystems and remove them from the set of filesystems to mount.
+# Go from the last one, so that removing an element does not skip the next one.
+(shared_dir_array.length - 1).downto(0) do |index|
+  dir = shared_dir_array[index]
   next unless node['cluster']['internal_shared_dirs'].include?(dir) || dir == "/home" || dir == "home" || dir == node['cluster']['internal_initial_shared_dir']
-  shared_dir_array.delete(dir)
+  shared_dir_array.delete_at(index)
   id_array.delete_at(index)
   encryption_array.delete_at(index)
   iam_array.delete_at(index)
