@@ -85,9 +85,12 @@ default['cluster']['head_node_private_ip'] = nil
 default['cluster']['efa']['version'] = '1.52.0'
 default['cluster']['efa']['sha256'] = 'e44af72a7916c0f2820393985d45ce9f791598a37c3b19d0dcdea7a22981b569'
 
-# efs-utils version: repos track the newest release within this major; ADC (raw
-# S3 object) installs this exact version.
-default['cluster']['efs']['version'] = '3.4.0'
+# efs-utils version: repos track the newest release within this major; ADC (us-iso)
+# builds this exact version from the S3 source tarball.
+# RHEL in ADC is pinned to 3.1.3, because it is the latest version that builds with Rust 1.91.1 (3.2.0+ need 1.94.1+),
+# shipped in the latest RHEL AMIs in ADC.
+default['cluster']['efs']['version'] =
+  platform?('redhat') && node['cluster']['region'].start_with?('us-iso') ? '3.1.3' : '3.4.0'
 # DevSetting: skip installing amazon-efs-utils entirely.
 default['cluster']['efs']['skip_install'] = false
 
