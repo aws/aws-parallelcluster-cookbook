@@ -33,7 +33,8 @@ template bin_path do
   source 'pcluster-diag/pcluster-diag.erb'
   variables(
     source_dir: source_dir,
-    virtualenv_path: virtualenv_path
+    virtualenv_path: virtualenv_path,
+    aws_ca_bundle: aws_ca_bundle
   )
   owner 'root'
   group 'root'
