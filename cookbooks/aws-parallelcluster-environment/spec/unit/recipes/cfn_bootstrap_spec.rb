@@ -8,7 +8,6 @@ describe 'aws-parallelcluster-environment::cfn_bootstrap' do
       cached(:base_dir) { 'base_dir' }
       cached(:python_version) { "#{node['cluster']['python-version']}" }
       cached(:dependecy_package_name_suffix) { "pypi-cfn-dependencies-#{node['cluster']['python-major-minor-version']}-#{arch}" }
-      cached(:dependecy_folder_name) { dependecy_package_name_suffix }
       cached(:cfnbootstrap_package) { "aws-cfn-bootstrap-py3-#{node['cluster']['cfn_bootstrap']['version']}.tar.gz" }
       cached(:system_pyenv_root) { 'system_pyenv_root' }
       cached(:virtualenv_path) { "system_pyenv_root/versions/#{python_version}/envs/cfn_bootstrap_virtualenv" }
@@ -16,8 +15,9 @@ describe 'aws-parallelcluster-environment::cfn_bootstrap' do
       cached(:dependency_bash_code) do
         <<-REQ
       set -e
-      tar xzf cfn-dependencies.tgz
-      cd #{dependecy_folder_name}
+      mkdir -p cfn-dependencies
+      tar xzf cfn-dependencies.tgz -C cfn-dependencies --strip-components 1
+      cd cfn-dependencies
       #{virtualenv_path}/bin/pip install * -f ./ --no-index
         REQ
       end

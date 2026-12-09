@@ -9,15 +9,15 @@ describe 'aws-parallelcluster-computefleet::custom_parallelcluster_node' do
       cached(:region) { 'any-region' }
       cached(:python_version) { 'python_version' }
       cached(:dependency_pkg_name_suffix) { "pypi-node-dependencies-#{python_version}-#{arch}" }
-      cached(:dependency_folder_name_suffix) { dependency_pkg_name_suffix }
       cached(:virtualenv_path) { "#{base_dir}/pyenv/versions/#{python_version}/envs/node_virtualenv" }
       cached(:aws_cli_bin) { '/usr/local/bin/aws' }
       cached(:custom_node_s3_url) { "#{s3_url}/pyenv/versions/#{python_version}/envs/node_virtualenv" }
       cached(:pip_install_bash_code) do
         <<-REQ
     set -e
-    tar xzf node-dependencies.tgz
-    cd #{dependency_folder_name_suffix}
+    mkdir -p node-dependencies
+    tar xzf node-dependencies.tgz -C node-dependencies --strip-components 1
+    cd node-dependencies
     #{virtualenv_path}/bin/pip install * -f ./ --no-index
         REQ
       end

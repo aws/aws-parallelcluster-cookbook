@@ -23,9 +23,6 @@
 pip_install_flags = node['cluster']['install_python_from_internet'] ? "" : "--no-build-isolation"
 command = "pip install . #{pip_install_flags}".strip
 
-dependency_package_name = pypi_dependencies_package_name('node')
-dependency_folder_name = dependency_package_name
-
 # Install dependencies from S3 pre-built packages (production mode)
 # When install_python_from_internet is true, dependencies are installed from PyPI instead
 unless node['cluster']['install_python_from_internet']
@@ -39,8 +36,9 @@ unless node['cluster']['install_python_from_internet']
     cwd "#{node['cluster']['base_dir']}"
     code <<-REQ
       set -e
-      tar xzf node-dependencies.tgz
-      cd #{dependency_folder_name}
+      mkdir -p node-dependencies
+      tar xzf node-dependencies.tgz -C node-dependencies --strip-components 1
+      cd node-dependencies
       #{node_virtualenv_path}/bin/pip install * -f ./ --no-index
     REQ
   end
