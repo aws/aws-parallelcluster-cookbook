@@ -34,6 +34,7 @@ This file is used to list changes made in each version of the AWS ParallelCluste
 - Upgrade DCGM to version 4.6.1 (from 4.6.0).
 - Upgrade Intel MPI to version 2021.19.2.17 (from 2021.18.0.749).
 - Upgrade the Python version used by the virtual environments in the AMIs to 3.14.11 (from 3.14.10).
+- Upgrade amazon-efs-utils to version 3.4.0 (from 3.3.5).
 
 **BUG FIXES**
 - Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
