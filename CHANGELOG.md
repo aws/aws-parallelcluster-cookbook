@@ -49,6 +49,8 @@ This file is used to list changes made in each version of the AWS ParallelCluste
 - Fix the custom action executor logging the session token and the access key id of the node credentials, as part of
   the signed requests used to download custom action scripts from S3.
 - Fix the download of the CUDA installer when the CUDA version is set to 13.4 or later.
+- Fix `pcluster build-image` in isolated subnets with `install_http_proxy_address` by configuring the proxy in a new
+  `aws-parallelcluster-entrypoints::pre_install` recipe, run before the ParallelCluster build component installs packages.
 
 3.16.3
 ------
