@@ -31,6 +31,7 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   - Rdma-core: rdma-core-65.0-1
   - Open MPI: openmpi40-aws-4.1.8-1 and openmpi50-aws-5.0.11-11
 - Upgrade NVIDIA driver, Fabric Manager, and IMEX to version 595.112.13 (from 595.112.07).
+- Upgrade DCGM to version 4.6.1 (from 4.6.0).
 
 **BUG FIXES**
 - Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
