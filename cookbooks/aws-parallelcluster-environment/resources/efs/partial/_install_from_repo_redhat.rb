@@ -102,6 +102,9 @@ action :install_efs_utils_from_s3 do
   bash "install amazon-efs-utils from S3 tarball" do
     user 'root'
     cwd node['cluster']['sources_dir']
+    # Image Builder runs components through the SSM agent, which does not set HOME.
+    # The aws-lc-sys build runs `go run`, which needs HOME to locate the Go module cache.
+    environment('HOME' => '/root')
     code <<-EFSUTILSINSTALL
       set -e
       rm -rf efs-utils
