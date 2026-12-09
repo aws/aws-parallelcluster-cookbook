@@ -35,6 +35,10 @@ This file is used to list changes made in each version of the AWS ParallelCluste
 - Upgrade Intel MPI to version 2021.19.2.17 (from 2021.18.0.749).
 - Upgrade the Python version used by the virtual environments in the AMIs to 3.14.11 (from 3.14.10).
 - Upgrade amazon-efs-utils to version 3.4.0 (from 3.3.5).
+- Upgrade Slurm to version 25.11.9 (from 25.11.8).
+  Slurm is now built from the SchedMD release tarball (`slurm-25.11.9.tar.bz2`) instead of the GitHub tag archive
+  (`slurm-25-11-8-1.tar.gz`). Custom AMIs built with `DevSettings/Cookbook/ExtraChefAttributes` overriding
+  `cluster.slurm.version` must set `cluster.slurm.sha256` to the checksum of `<base_url>/slurm-<x.y.z>.tar.bz2`.
 
 **BUG FIXES**
 - Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
