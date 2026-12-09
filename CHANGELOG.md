@@ -3,6 +3,33 @@ aws-parallelcluster-cookbook CHANGELOG
 
 This file is used to list changes made in each version of the AWS ParallelCluster cookbook.
 
+3.16.4
+------
+
+**ENHANCEMENTS**
+- Add `pcluster-diag` checks reporting the history of cluster updates and of compute fleet status changes, and warning
+  when the latest cluster update did not complete.
+- Add `pcluster-diag` checks reporting the OS packages and the versions of the critical software installed on the node
+  (Slurm, EFA, NVIDIA driver, CUDA, GDRCopy and NVIDIA Fabric Manager), and verifying that the critical system
+  services are running and listening.
+- Add a `pcluster-diag` check dumping the configuration files of the node with their secrets redacted, to compare a
+  cluster with a test environment. An opt-in check also dumps the AWS resources the cluster configuration references
+  (launch templates, security groups, subnets and their routing, IAM roles and policies, custom action scripts,
+  existing shared storage), warning about the ones the credentials do not allow reading.
+- Apply the permissions configured with `SharedStorage/MountDirPermissions` to the mount directory of each shared
+  storage, or leave the permissions of the file system unchanged when `SetPermissions` is `false`.
+
+**CHANGES**
+- Run the GPU health check only on the GPUs allocated to the job, to avoid interfering with other jobs on the node,
+  and run the checks of concurrent jobs at the same time instead of skipping them. Concurrent checks require the
+  `nvidia-dcgm` service not to be running.
+**BUG FIXES**
+- Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
+  by default.
+- Fix the custom action executor logging the session token and the access key id of the node credentials, as part of
+  the signed requests used to download custom action scripts from S3.
+- Fix the download of the CUDA installer when the CUDA version is set to 13.4 or later.
+
 3.16.3
 ------
 
