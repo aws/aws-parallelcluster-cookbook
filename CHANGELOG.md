@@ -30,6 +30,7 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   - Libfabric-aws: libfabric-aws-2.7.0amzn4.0-1
   - Rdma-core: rdma-core-65.0-1
   - Open MPI: openmpi40-aws-4.1.8-1 and openmpi50-aws-5.0.11-11
+- Upgrade NVIDIA driver, Fabric Manager, and IMEX to version 595.112.13 (from 595.112.07).
 
 **BUG FIXES**
 - Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
