@@ -11,8 +11,15 @@
 # OR CONDITIONS OF ANY KIND, express or implied. See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Name of the bundle of Python wheels for the given virtualenv type (cookbook, node, cfn),
-# which is also the name of the directory the bundle extracts to.
-def pypi_dependencies_package_name(dependency_type)
-  "pypi-#{dependency_type}-dependencies-#{node['cluster']['python-major-minor-version']}-#{node['kernel']['machine']}"
+# File of the bundle of Python wheels of the given virtualenv type (cookbook, node, cfn) for this architecture,
+# relative to pypi_dependencies_base_url, e.g. x86_64/2026.12.09-a4a58663-cookbook.tgz.
+def pypi_dependencies_file(dependency_type)
+  "#{node['kernel']['machine']}/#{node['cluster']['pypi_dependencies'][dependency_type]['version']}-#{dependency_type}.tgz"
+end
+
+# Expected sha256 of the bundle of the given virtualenv type for this architecture.
+def pypi_dependencies_sha256(dependency_type)
+  sha256 = node['cluster']['pypi_dependencies'][dependency_type]['sha256'][node['kernel']['machine']]
+  raise "No sha256 for the #{dependency_type} PyPI dependencies bundle on #{node['kernel']['machine']}" if sha256.to_s.empty?
+  sha256
 end

@@ -12,7 +12,6 @@
 # limitations under the License.
 
 virtualenv_path = cookbook_virtualenv_path
-dependency_package_name = pypi_dependencies_package_name('cookbook')
 
 node.default['cluster']['cookbook_virtualenv_path'] = virtualenv_path
 node_attributes "dump node attributes"
@@ -57,8 +56,9 @@ else
     cwd "#{node['cluster']['base_dir']}"
     code <<-REQ
       set -e
-      tar xzf cookbook-dependencies.tgz
-      cd #{dependency_package_name}
+      mkdir -p cookbook-dependencies
+      tar xzf cookbook-dependencies.tgz -C cookbook-dependencies --strip-components 1
+      cd cookbook-dependencies
       #{virtualenv_path}/bin/pip install -r #{node['cluster']['base_dir']}/cookbook-requirements.txt -f ./ --no-index
     REQ
   end

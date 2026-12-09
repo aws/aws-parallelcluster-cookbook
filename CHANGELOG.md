@@ -39,6 +39,9 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   Slurm is now built from the SchedMD release tarball (`slurm-25.11.9.tar.bz2`) instead of the GitHub tag archive
   (`slurm-25-11-8-1.tar.gz`). Custom AMIs built with `DevSettings/Cookbook/ExtraChefAttributes` overriding
   `cluster.slurm.version` must set `cluster.slurm.sha256` to the checksum of `<base_url>/slurm-<x.y.z>.tar.bz2`.
+- Upgrade the Python packages of the virtual environments in the AMIs, installed from wheel bundles now pinned by version and sha256:
+  boto3 and botocore 1.44.21 (from 1.43.123), certifi 2026.11.20 (from 2026.10.23), charset-normalizer 3.5.3 (from 3.5.2),
+  click 8.5.1 (from 8.5.0), idna 3.21 (from 3.20), PyYAML 6.0.4 (from 6.0.3), docutils 0.23.1 (from 0.23).
 
 **BUG FIXES**
 - Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755

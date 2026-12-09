@@ -11,12 +11,12 @@ describe 'aws-parallelcluster-platform::cookbook_virtualenv' do
       cached(:base_dir) { '/opt/parallelcluster' }
       cached(:s3_url) { 's3://url' }
       cached(:arch) { 'x86_64' }
-      cached(:dependency_package_name) { "pypi-cookbook-dependencies-#{python_major_minor_version}-#{arch}" }
       cached(:pip_install_s3_bash_code) do
         <<-REQ
       set -e
-      tar xzf cookbook-dependencies.tgz
-      cd #{dependency_package_name}
+      mkdir -p cookbook-dependencies
+      tar xzf cookbook-dependencies.tgz -C cookbook-dependencies --strip-components 1
+      cd cookbook-dependencies
       #{virtualenv_path}/bin/pip install -r #{base_dir}/cookbook-requirements.txt -f ./ --no-index
         REQ
       end
