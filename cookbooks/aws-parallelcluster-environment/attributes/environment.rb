@@ -87,7 +87,7 @@ default['cluster']['efa']['sha256'] = 'e44af72a7916c0f2820393985d45ce9f791598a37
 
 # efs-utils version: repos track the newest release within this major; ADC (raw
 # S3 object) installs this exact version.
-default['cluster']['efs']['version'] = '3.3.5'
+default['cluster']['efs']['version'] = '3.4.0'
 # DevSetting: skip installing amazon-efs-utils entirely.
 default['cluster']['efs']['skip_install'] = false
 
