@@ -120,6 +120,7 @@ describe 'efs:install_utils' do
         it 'builds and installs the RPM from the tarball' do
           is_expected.to run_bash('install amazon-efs-utils from S3 tarball').with(
             cwd: sources_dir,
+            environment: { 'HOME' => '/root' },
             code: <<-EFSUTILSINSTALL
       set -e
       rm -rf efs-utils
