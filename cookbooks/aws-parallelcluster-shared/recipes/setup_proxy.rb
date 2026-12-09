@@ -43,37 +43,45 @@
 #
 # IMDS (169.254.169.254) is excluded so instance metadata queries bypass the proxy.
 #
+# The variables are also written to /opt/parallelcluster/scripts/pcluster_proxy_env.sh, sourced by the build-image
+# shell steps that run outside of Chef (see aws-parallelcluster-entrypoints::pre_install).
+#
 # This recipe only runs when install_http_proxy_address is set — normal builds are unaffected.
+
+proxy_url = node['cluster']['install_http_proxy_address']
+region = node['cluster']['region']
+
+# Regional S3 endpoints bypass the proxy and use the VPC Gateway Endpoint.
+# Includes regional (s3.{region}), dash-style (s3-{region}), and dualstack
+# (s3.dualstack.{region}) variants used by different AWS services and repos.
+# The global endpoint (s3.{domain}) is intentionally excluded so it goes through the
+# proxy (see header note). The domain suffix of China and ISO regions comes from the aws_domain helper.
+domain = aws_domain
+no_proxy = [
+  "localhost",
+  "127.0.0.1",
+  "169.254.169.254",
+  ".s3.#{region}.#{domain}",
+  "s3.#{region}.#{domain}",
+  ".s3-#{region}.#{domain}",
+  "s3-#{region}.#{domain}",
+  ".s3.dualstack.#{region}.#{domain}",
+  "s3.dualstack.#{region}.#{domain}",
+].join(",")
+
+directory node['cluster']['scripts_dir'] do
+  recursive true
+  not_if { proxy_url.to_s.empty? }
+end
 
 ruby_block 'configure proxy from install_http_proxy_address' do
   block do
-    proxy_url = node['cluster']['install_http_proxy_address']
-
     if proxy_url && !proxy_url.empty?
-      # Validate proxy URL format: must be http://host:port
-      unless proxy_url.match?(%r{^https?://[^/:]+:\d+/?$})
+      # Validate proxy URL format: must be http://host:port. The host is restricted to hostname/IP characters
+      # since the URL is written unquoted to the proxy env file sourced by the build-image shell steps.
+      unless proxy_url.match?(%r{\Ahttps?://[A-Za-z0-9.-]+:\d+/?\z})
         raise "Invalid install_http_proxy_address '#{proxy_url}'. Expected format: http://host:port"
       end
-
-      region = node['cluster']['region']
-
-      # Regional S3 endpoints bypass the proxy and use the VPC Gateway Endpoint.
-      # Includes regional (s3.{region}), dash-style (s3-{region}), and dualstack
-      # (s3.dualstack.{region}) variants used by different AWS services and repos.
-      # The global endpoint (s3.{domain}) is intentionally excluded so it goes through the
-      # proxy (see header note). China regions use amazonaws.com.cn suffix (via aws_domain helper).
-      domain = aws_domain
-      no_proxy = [
-        "localhost",
-        "127.0.0.1",
-        "169.254.169.254",
-        ".s3.#{region}.#{domain}",
-        "s3.#{region}.#{domain}",
-        ".s3-#{region}.#{domain}",
-        "s3-#{region}.#{domain}",
-        ".s3.dualstack.#{region}.#{domain}",
-        "s3.dualstack.#{region}.#{domain}",
-      ].join(",")
 
       Chef::Log.info("Configuring proxy: #{proxy_url}")
 
@@ -98,4 +106,13 @@ ruby_block 'configure proxy from install_http_proxy_address' do
       Chef::Log.info("No install_http_proxy_address set, skipping proxy configuration")
     end
   end
+end
+
+template "#{node['cluster']['scripts_dir']}/pcluster_proxy_env.sh" do
+  source 'setup_proxy/pcluster_proxy_env.sh.erb'
+  owner 'root'
+  group 'root'
+  mode '0644'
+  variables(proxy: proxy_url, no_proxy: no_proxy)
+  not_if { proxy_url.to_s.empty? }
 end

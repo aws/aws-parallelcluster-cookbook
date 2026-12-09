@@ -7,6 +7,7 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
   TEST_REGION = 'test-region-1'
   TEST_AWS_DOMAIN = 'test_aws_domain'
   RUBY_BLOCK_NAME = 'configure proxy from install_http_proxy_address'
+  PROXY_ENV_FILE = '/opt/parallelcluster/scripts/pcluster_proxy_env.sh'
 
   for_all_oses do |platform, version|
     context "on #{platform}#{version}" do
@@ -17,7 +18,8 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
       end
 
       context 'when install_http_proxy_address is set with valid URL' do
-        cached(:chef_run) do
+        # Not cached: the recipe computes no_proxy at compile time, with aws_domain mocked by spec_helper per example
+        let(:chef_run) do
           runner(platform: platform, version: version) do |node|
             node.override['cluster'] = { 'install_http_proxy_address' => PROXY_URL, 'region' => TEST_REGION }
           end.converge(described_recipe)
@@ -33,7 +35,6 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
 
         it 'sets proxy env vars in the ruby block' do
           chef_run
-          allow_any_instance_of(Object).to receive(:aws_domain).and_return("test_aws_domain")
           chef_run.ruby_block(RUBY_BLOCK_NAME).block.call
 
           %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).each do |var|
@@ -52,6 +53,22 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
           # from any build region. Both the leading-dot and bare-host global forms must be absent.
           expect(ENV['no_proxy']).not_to include(".s3.#{TEST_AWS_DOMAIN}")
           expect(ENV['no_proxy'].split(',')).not_to include("s3.#{TEST_AWS_DOMAIN}")
+        end
+
+        it 'writes the proxy env file sourced by the build-image shell steps' do
+          chef_run
+          no_proxy = "localhost,127.0.0.1,169.254.169.254,.s3.#{TEST_REGION}.#{TEST_AWS_DOMAIN},s3.#{TEST_REGION}.#{TEST_AWS_DOMAIN}," \
+                     ".s3-#{TEST_REGION}.#{TEST_AWS_DOMAIN},s3-#{TEST_REGION}.#{TEST_AWS_DOMAIN}," \
+                     ".s3.dualstack.#{TEST_REGION}.#{TEST_AWS_DOMAIN},s3.dualstack.#{TEST_REGION}.#{TEST_AWS_DOMAIN}"
+          expected_content = "# Proxy environment written by aws-parallelcluster-shared::setup_proxy, sourced by the build-image shell steps.\n" +
+                             %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).map { |var| "export #{var}=#{PROXY_URL}\n" }.join +
+                             "export no_proxy=#{no_proxy}\nexport NO_PROXY=#{no_proxy}\n"
+          chef_run.ruby_block(RUBY_BLOCK_NAME).block.call
+          expect(chef_run).to create_directory('/opt/parallelcluster/scripts').with_recursive(true)
+          expect(chef_run).to create_template(PROXY_ENV_FILE).with(
+            source: 'setup_proxy/pcluster_proxy_env.sh.erb', owner: 'root', group: 'root', mode: '0644'
+          )
+          expect(chef_run).to render_file(PROXY_ENV_FILE).with_content { |content| expect(content).to eq(expected_content) }
         end
 
         # snapd proxy configuration tests
@@ -86,6 +103,8 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
         '' => { description: 'empty string', should_skip: true },
         'not-a-valid-url' => { description: 'invalid format', should_skip: false },
         'http://10.0.0.109' => { description: 'missing port', should_skip: false },
+        'http://$(id):8888' => { description: 'shell characters in the host', should_skip: false },
+        "http://10.0.0.109:8888\n$(id)" => { description: 'a trailing line', should_skip: false },
       }.each do |proxy_value, test_actions|
         context "when install_http_proxy_address is #{test_actions[:description]}" do
           cached(:chef_run) do
@@ -99,6 +118,7 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
           if test_actions[:should_skip]
             it 'does not configure proxy' do
               chef_run
+              expect(chef_run).not_to create_template(PROXY_ENV_FILE)
               chef_run.ruby_block(RUBY_BLOCK_NAME).block.call
               expect(ENV['http_proxy']).to be_nil
             end
