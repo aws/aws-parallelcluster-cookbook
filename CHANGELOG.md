@@ -23,6 +23,26 @@ This file is used to list changes made in each version of the AWS ParallelCluste
 - Run the GPU health check only on the GPUs allocated to the job, to avoid interfering with other jobs on the node,
   and run the checks of concurrent jobs at the same time instead of skipping them. Concurrent checks require the
   `nvidia-dcgm` service not to be running.
+- Upgrade EFA installer to 1.52.0 (from 1.51.0).
+  - Efa-driver: efa-3.4.0
+  - Efa-config: efa-config-1.18-1
+  - Efa-profile: efa-profile-1.7-1
+  - Libfabric-aws: libfabric-aws-2.7.0amzn4.0-1
+  - Rdma-core: rdma-core-65.0-1
+  - Open MPI: openmpi40-aws-4.1.8-1 and openmpi50-aws-5.0.11-11
+- Upgrade NVIDIA driver, Fabric Manager, and IMEX to version 595.112.13 (from 595.112.07).
+- Upgrade DCGM to version 4.6.1 (from 4.6.0).
+- Upgrade Intel MPI to version 2021.19.2.17 (from 2021.18.0.749).
+- Upgrade the Python version used by the virtual environments in the AMIs to 3.14.11 (from 3.14.10).
+- Upgrade amazon-efs-utils to version 3.4.0 (from 3.3.5).
+- Upgrade Slurm to version 25.11.9 (from 25.11.8).
+  Slurm is now built from the SchedMD release tarball (`slurm-25.11.9.tar.bz2`) instead of the GitHub tag archive
+  (`slurm-25-11-8-1.tar.gz`). Custom AMIs built with `DevSettings/Cookbook/ExtraChefAttributes` overriding
+  `cluster.slurm.version` must set `cluster.slurm.sha256` to the checksum of `<base_url>/slurm-<x.y.z>.tar.bz2`.
+- Upgrade the Python packages of the virtual environments in the AMIs, installed from wheel bundles now pinned by version and sha256:
+  boto3 and botocore 1.44.21 (from 1.43.123), certifi 2026.11.20 (from 2026.10.23), charset-normalizer 3.5.3 (from 3.5.2),
+  click 8.5.1 (from 8.5.0), idna 3.21 (from 3.20), PyYAML 6.0.4 (from 6.0.3), docutils 0.23.1 (from 0.23).
+
 **BUG FIXES**
 - Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
   by default.

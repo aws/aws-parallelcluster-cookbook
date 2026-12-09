@@ -33,9 +33,6 @@ activate_virtual_env virtualenv_name do
   not_if { ::File.exist?("#{virtualenv_path}/bin/activate") }
 end
 
-dependency_package_name = pypi_dependencies_package_name('cfn')
-dependency_folder_name = dependency_package_name
-
 # Install dependencies from S3 pre-built packages (production mode)
 # When install_python_from_internet is true, dependencies are installed from PyPI instead
 unless node['cluster']['install_python_from_internet']
@@ -49,8 +46,9 @@ unless node['cluster']['install_python_from_internet']
     cwd "#{node['cluster']['base_dir']}"
     code <<-REQ
       set -e
-      tar xzf cfn-dependencies.tgz
-      cd #{dependency_folder_name}
+      mkdir -p cfn-dependencies
+      tar xzf cfn-dependencies.tgz -C cfn-dependencies --strip-components 1
+      cd cfn-dependencies
       #{virtualenv_path}/bin/pip install * -f ./ --no-index
     REQ
   end

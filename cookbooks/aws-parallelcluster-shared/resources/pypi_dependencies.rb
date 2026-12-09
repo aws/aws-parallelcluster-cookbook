@@ -24,13 +24,18 @@ property :destination, String, required: true,
 default_action :download
 
 action :download do
-  package_file = "#{node['kernel']['machine']}/#{pypi_dependencies_package_name(new_resource.dependency_type)}.tgz"
+  package_file = pypi_dependencies_file(new_resource.dependency_type)
+  sha256 = pypi_dependencies_sha256(new_resource.dependency_type)
   base_url = node['cluster']['pypi_dependencies_base_url']
 
   if base_url.start_with?('s3://')
     # Development builds stage the bundles in a private bucket, readable by the build instance role.
+    # The bundle is moved to the destination only when its checksum matches.
+    download_path = "#{new_resource.destination}.download"
     execute "download #{new_resource.dependency_type} dependencies from #{base_url}" do
-      command "#{AWS_CLI_BIN} s3 cp --region #{node['cluster']['region']} #{base_url}/#{package_file} #{new_resource.destination}"
+      command "#{AWS_CLI_BIN} s3 cp --region #{node['cluster']['region']} #{base_url}/#{package_file} #{download_path}" \
+              " && echo '#{sha256}  #{download_path}' | sha256sum --check --strict" \
+              " && mv #{download_path} #{new_resource.destination}"
       retries 3
       retry_delay 5
       creates new_resource.destination
@@ -39,6 +44,7 @@ action :download do
     # No fallback to other bundles: a failed download must fail the build rather than install other dependencies.
     remote_file new_resource.destination do
       source "#{base_url}/#{package_file}"
+      checksum sha256
       mode '0644'
       retries 3
       retry_delay 5

@@ -1,8 +1,8 @@
 # Slurm
-default['cluster']['slurm']['version'] = '25-11-8-1'
+default['cluster']['slurm']['version'] = '25-11-9-1'
 default['cluster']['slurm']['commit'] = ''
 default['cluster']['slurm']['branch'] = ''
-default['cluster']['slurm']['sha256'] = 'f0931ef293563fb2277cdd5307c5bb2ef934ac254118a8e1a6add50bdc040340'
+default['cluster']['slurm']['sha256'] = 'd238138c6c029045f3764b75f142171266992d07f47970e089fae386b1031cdb'
 default['cluster']['slurm']['base_url'] = "#{node['cluster']['artifacts_s3_url']}/dependencies/slurm"
 # Munge
 default['cluster']['munge']['munge_version'] = '0.5.18'

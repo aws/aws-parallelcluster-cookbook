@@ -25,8 +25,8 @@ default['cluster']['enroot']['persistent_dir'] = '/var/enroot'
 
 # NVidia
 default['cluster']['nvidia']['enabled'] = 'no'
-default['cluster']['nvidia']['driver_version'] = '595.112.07'
-default['cluster']['nvidia']['dcgm_version'] = '4.6.0-1'
+default['cluster']['nvidia']['driver_version'] = '595.112.13'
+default['cluster']['nvidia']['dcgm_version'] = '4.6.1-1'
 default['cluster']['nvidia']['driver_base_url'] = "#{node['cluster']['artifacts_s3_url']}/dependencies/nvidia_driver"
 default['cluster']['nvidia']['dcgm_base_url'] = "#{node['cluster']['artifacts_s3_url']}/dependencies/nvidia_dcgm"
 
@@ -100,6 +100,6 @@ default['cluster']['change_set_s3_key'] = nil
 default['cluster']['instance_types_data_s3_key'] = nil
 
 # Intel MPI
-default['cluster']['intelmpi']['version'] = '2021.18'
-default['cluster']['intelmpi']['full_version'] = '2021.18.0.749'
+default['cluster']['intelmpi']['version'] = '2021.19'
+default['cluster']['intelmpi']['full_version'] = '2021.19.2.17'
 default['cluster']['intelmpi']['base_url'] = "#{node['cluster']['artifacts_s3_url']}/impi"
