@@ -62,6 +62,20 @@ modules 'append intel modules file dir to modules conf' do
   action :append_to_config
 end
 
+# Since 2021.19 Intel MPI no longer bundles libfabric: the installer puts it in its own component,
+# /opt/intel/libfabric/<version>, with the version chosen by the Intel MPI release. The intelmpi modulefile
+# loads the libfabric module, so its modulefiles dir must be in the MODULEPATH too.
+modules 'append intel libfabric modules file dir to modules conf' do
+  line(lazy do
+    # Pick the newest version: the intelmpi modulefile requires a minimum libfabric version.
+    # Version-named dirs only, so aliases such as 'latest' are ignored.
+    versions = Dir.glob('/opt/intel/libfabric/*/etc/modulefiles/').map { |dir| dir.split('/')[4] }.grep(/\A\d+(\.\d+)*\z/)
+    raise 'Intel libfabric modulefiles dir not found in /opt/intel/libfabric' if versions.empty?
+    "/opt/intel/libfabric/#{versions.max_by { |version| Gem::Version.new(version) }}/etc/modulefiles/"
+  end)
+  action :append_to_config
+end
+
 intelmpi_modulefile_from = "#{intelmpi_installation_path}/etc/modulefiles/mpi"
 intelmpi_modulefile_to   = "#{intelmpi_installation_path}/etc/modulefiles/intelmpi"
 
