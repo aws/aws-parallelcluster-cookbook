@@ -51,6 +51,32 @@ describe 'aws-parallelcluster-platform::intel_mpi' do
       .with_line("/opt/intel/mpi/#{intelmpi_version}/etc/modulefiles/")
   end
 
+  context 'when the Intel MPI installer has installed libfabric' do
+    before do
+      allow(Dir).to receive(:glob).and_call_original
+      allow(Dir).to receive(:glob).with('/opt/intel/libfabric/*/etc/modulefiles/').and_return(
+        %w(/opt/intel/libfabric/2.6/etc/modulefiles/ /opt/intel/libfabric/2.10/etc/modulefiles/ /opt/intel/libfabric/latest/etc/modulefiles/)
+      )
+    end
+
+    it 'appends the module file dir of the newest libfabric version to modules config' do
+      is_expected.to append_to_config_modules('append intel libfabric modules file dir to modules conf')
+        .with_line('/opt/intel/libfabric/2.10/etc/modulefiles/')
+    end
+  end
+
+  context 'when libfabric is not found under /opt/intel/libfabric' do
+    before do
+      allow(Dir).to receive(:glob).and_call_original
+      allow(Dir).to receive(:glob).with('/opt/intel/libfabric/*/etc/modulefiles/').and_return([])
+    end
+
+    it 'fails instead of leaving the intelmpi module unloadable' do
+      resource = chef_run.find_resource(:modules, 'append intel libfabric modules file dir to modules conf')
+      expect { resource.line }.to raise_error(RuntimeError, /Intel libfabric modulefiles dir not found/)
+    end
+  end
+
   it 'renames intel mpi module' do
     is_expected.to run_execute('rename intel mpi modules file name').with(
       command: "mv /opt/intel/mpi/#{intelmpi_version}/etc/modulefiles/mpi /opt/intel/mpi/#{intelmpi_version}/etc/modulefiles/intelmpi",

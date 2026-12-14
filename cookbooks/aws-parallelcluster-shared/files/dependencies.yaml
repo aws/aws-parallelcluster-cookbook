@@ -17,28 +17,16 @@ dependencies:
     license: LicenseRef-Arm-EULA
     verify: none
     files:
-    - os: [amzn2023, rhel9, rocky9]
+    - os: [amzn2023, rhel8, rocky8, rhel9, rocky9]
       arch: aarch64
       vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.01.1/arm-performance-libraries_26.01.1_rpm_gcc.tar
-      pcluster_s3_path: armpl/RHEL-9/arm-performance-libraries_26.01.1_rpm_gcc.tar
+      pcluster_s3_path: armpl/arm-performance-libraries_26.01.1_rpm_gcc.tar
       sha256: "c1206132a02e9ddd476862e63c97f7a3cfe79281788db1d107cd5aa7287c7c8a"
       crc64nvme: "Ocg6WKa/Tko="
-    - os: [rhel8, rocky8]
-      arch: aarch64
-      vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.01.1/arm-performance-libraries_26.01.1_rpm_gcc.tar
-      pcluster_s3_path: armpl/RHEL-8/arm-performance-libraries_26.01.1_rpm_gcc.tar
-      sha256: "c1206132a02e9ddd476862e63c97f7a3cfe79281788db1d107cd5aa7287c7c8a"
-      crc64nvme: "Ocg6WKa/Tko="
-    - os: [ubuntu2204]
+    - os: [ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
       vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.01.1/arm-performance-libraries_26.01.1_deb_gcc.tar
-      pcluster_s3_path: armpl/Ubuntu-22.04/arm-performance-libraries_26.01.1_deb_gcc.tar
-      sha256: "97bea9a6b873d7fbbe0f85150ff32fdc1d08cb3bd012ab79e687a595eb90141f"
-      crc64nvme: "3bsl14POuXc="
-    - os: [ubuntu2404]
-      arch: aarch64
-      vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.01.1/arm-performance-libraries_26.01.1_deb_gcc.tar
-      pcluster_s3_path: armpl/Ubuntu-24.04/arm-performance-libraries_26.01.1_deb_gcc.tar
+      pcluster_s3_path: armpl/arm-performance-libraries_26.01.1_deb_gcc.tar
       sha256: "97bea9a6b873d7fbbe0f85150ff32fdc1d08cb3bd012ab79e687a595eb90141f"
       crc64nvme: "3bsl14POuXc="
   cfn_bootstrap:
@@ -226,130 +214,130 @@ dependencies:
       crc64nvme: "c5ebjAMmQdE="
   dcgm:
     track: "4.6.x"
-    version: "4.6.0-1"
+    version: "4.6.1-1"
     license: Apache-2.0
     verify: rpm_sig
     files:
     - os: [amzn2023]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/x86_64/datacenter-gpu-manager-4-core-4.6.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-core-4.6.0-1.x86_64.rpm
-      sha256: "c79cde01fbbc15bb9965f7bc135d0276b6abca36151c0f56edd49d86285c0101"
-      crc64nvme: "IsjJqV+W0HA="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/x86_64/datacenter-gpu-manager-4-core-4.6.1-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-core-4.6.1-1.x86_64.rpm
+      sha256: "5b2f94ba6d806b2c54f22b9b01d80bd7c67cd0385570010fc235e4db13e0de2d"
+      crc64nvme: "DP8W3Ni+664="
     - os: [amzn2023]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/x86_64/datacenter-gpu-manager-4-cuda13-4.6.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-cuda13-4.6.0-1.x86_64.rpm
-      sha256: "5af7de1508379b1673713eb2779cf61deacd45fe163aab21e91df94b8a435b5d"
-      crc64nvme: "PKfJuAiNRUY="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/x86_64/datacenter-gpu-manager-4-cuda13-4.6.1-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-cuda13-4.6.1-1.x86_64.rpm
+      sha256: "f0ebdfbeb888aa93d75c14a3812eccacc87f34383f311489a886b36a4c9c9384"
+      crc64nvme: "kKdYygvMyU8="
     - os: [amzn2023]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/sbsa/datacenter-gpu-manager-4-core-4.6.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-core-4.6.0-1.aarch64.rpm
-      sha256: "e834dff90ed5f0f09ecc229d5d8b93f9682a4600c00c5a4bc7df078fc26199e3"
-      crc64nvme: "32VdlFEG7II="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/sbsa/datacenter-gpu-manager-4-core-4.6.1-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-core-4.6.1-1.aarch64.rpm
+      sha256: "30af0cd9018b9077f723b6f309ffa2a83eb6e0d2c884bc4a85151e591097e76f"
+      crc64nvme: "rn8zfvlYRME="
     - os: [amzn2023]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/sbsa/datacenter-gpu-manager-4-cuda13-4.6.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-cuda13-4.6.0-1.aarch64.rpm
-      sha256: "d3a5574cf70970942cdf353dcd2bfcc5d99dff0e214282c00c37a2c62e97de9f"
-      crc64nvme: "qn0L02cePUw="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/sbsa/datacenter-gpu-manager-4-cuda13-4.6.1-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-cuda13-4.6.1-1.aarch64.rpm
+      sha256: "f0d0576fc1abc8748b0da76138bf09bc83297ddcb5c2a50a907e7a51ec959fd6"
+      crc64nvme: "KtRqsCFWhXA="
     - os: [rhel8, rocky8]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/datacenter-gpu-manager-4-core-4.6.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-core-4.6.0-1.x86_64.rpm
-      sha256: "c79cde01fbbc15bb9965f7bc135d0276b6abca36151c0f56edd49d86285c0101"
-      crc64nvme: "IsjJqV+W0HA="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/datacenter-gpu-manager-4-core-4.6.1-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-core-4.6.1-1.x86_64.rpm
+      sha256: "5b2f94ba6d806b2c54f22b9b01d80bd7c67cd0385570010fc235e4db13e0de2d"
+      crc64nvme: "DP8W3Ni+664="
     - os: [rhel8, rocky8]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/datacenter-gpu-manager-4-cuda13-4.6.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-cuda13-4.6.0-1.x86_64.rpm
-      sha256: "5af7de1508379b1673713eb2779cf61deacd45fe163aab21e91df94b8a435b5d"
-      crc64nvme: "PKfJuAiNRUY="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/datacenter-gpu-manager-4-cuda13-4.6.1-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-cuda13-4.6.1-1.x86_64.rpm
+      sha256: "f0ebdfbeb888aa93d75c14a3812eccacc87f34383f311489a886b36a4c9c9384"
+      crc64nvme: "kKdYygvMyU8="
     - os: [rhel8, rocky8]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/datacenter-gpu-manager-4-core-4.6.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-core-4.6.0-1.aarch64.rpm
-      sha256: "e834dff90ed5f0f09ecc229d5d8b93f9682a4600c00c5a4bc7df078fc26199e3"
-      crc64nvme: "32VdlFEG7II="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/datacenter-gpu-manager-4-core-4.6.1-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-core-4.6.1-1.aarch64.rpm
+      sha256: "30af0cd9018b9077f723b6f309ffa2a83eb6e0d2c884bc4a85151e591097e76f"
+      crc64nvme: "rn8zfvlYRME="
     - os: [rhel8, rocky8]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/datacenter-gpu-manager-4-cuda13-4.6.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-cuda13-4.6.0-1.aarch64.rpm
-      sha256: "d3a5574cf70970942cdf353dcd2bfcc5d99dff0e214282c00c37a2c62e97de9f"
-      crc64nvme: "qn0L02cePUw="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/datacenter-gpu-manager-4-cuda13-4.6.1-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-cuda13-4.6.1-1.aarch64.rpm
+      sha256: "f0d0576fc1abc8748b0da76138bf09bc83297ddcb5c2a50a907e7a51ec959fd6"
+      crc64nvme: "KtRqsCFWhXA="
     - os: [rhel9, rocky9]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/datacenter-gpu-manager-4-core-4.6.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-core-4.6.0-1.x86_64.rpm
-      sha256: "c79cde01fbbc15bb9965f7bc135d0276b6abca36151c0f56edd49d86285c0101"
-      crc64nvme: "IsjJqV+W0HA="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/datacenter-gpu-manager-4-core-4.6.1-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-core-4.6.1-1.x86_64.rpm
+      sha256: "5b2f94ba6d806b2c54f22b9b01d80bd7c67cd0385570010fc235e4db13e0de2d"
+      crc64nvme: "DP8W3Ni+664="
     - os: [rhel9, rocky9]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/datacenter-gpu-manager-4-cuda13-4.6.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-cuda13-4.6.0-1.x86_64.rpm
-      sha256: "5af7de1508379b1673713eb2779cf61deacd45fe163aab21e91df94b8a435b5d"
-      crc64nvme: "PKfJuAiNRUY="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/datacenter-gpu-manager-4-cuda13-4.6.1-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-cuda13-4.6.1-1.x86_64.rpm
+      sha256: "f0ebdfbeb888aa93d75c14a3812eccacc87f34383f311489a886b36a4c9c9384"
+      crc64nvme: "kKdYygvMyU8="
     - os: [rhel9, rocky9]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/sbsa/datacenter-gpu-manager-4-core-4.6.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-core-4.6.0-1.aarch64.rpm
-      sha256: "e834dff90ed5f0f09ecc229d5d8b93f9682a4600c00c5a4bc7df078fc26199e3"
-      crc64nvme: "32VdlFEG7II="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/sbsa/datacenter-gpu-manager-4-core-4.6.1-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-core-4.6.1-1.aarch64.rpm
+      sha256: "30af0cd9018b9077f723b6f309ffa2a83eb6e0d2c884bc4a85151e591097e76f"
+      crc64nvme: "rn8zfvlYRME="
     - os: [rhel9, rocky9]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/sbsa/datacenter-gpu-manager-4-cuda13-4.6.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-cuda13-4.6.0-1.aarch64.rpm
-      sha256: "d3a5574cf70970942cdf353dcd2bfcc5d99dff0e214282c00c37a2c62e97de9f"
-      crc64nvme: "qn0L02cePUw="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/sbsa/datacenter-gpu-manager-4-cuda13-4.6.1-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-cuda13-4.6.1-1.aarch64.rpm
+      sha256: "f0d0576fc1abc8748b0da76138bf09bc83297ddcb5c2a50a907e7a51ec959fd6"
+      crc64nvme: "KtRqsCFWhXA="
     - os: [ubuntu2204]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/datacenter-gpu-manager-4-core_4.6.0-1_amd64.deb
-      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-core_4.6.0-1_amd64.deb
-      sha256: "fe2c94b4d80820c5f0a74fa0ecadb6b8a2779c1df937cdf43bce9951eaa97823"
-      crc64nvme: "MhO2p+MCoso="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/datacenter-gpu-manager-4-core_4.6.1-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-core_4.6.1-1_amd64.deb
+      sha256: "2467f15ef83df3fcc8334a7d0ffb8cfb0a3314eeadd21b8d463adfddbf4d47a0"
+      crc64nvme: "9ooHTSHOtvo="
     - os: [ubuntu2204]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/datacenter-gpu-manager-4-cuda13_4.6.0-1_amd64.deb
-      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-cuda13_4.6.0-1_amd64.deb
-      sha256: "0035cab742804f9fcb97bd93cebc7063a1b7834b4cfea2dbf05a494a2092e0ca"
-      crc64nvme: "FzrUa/s/qkg="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/datacenter-gpu-manager-4-cuda13_4.6.1-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-cuda13_4.6.1-1_amd64.deb
+      sha256: "9547f3d2b82617d8b7ec934f1a67504b98dab731142e7b6af8c684a039acbbde"
+      crc64nvme: "K+8TwwqpBYY="
     - os: [ubuntu2204]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/sbsa/datacenter-gpu-manager-4-core_4.6.0-1_arm64.deb
-      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-core_4.6.0-1_arm64.deb
-      sha256: "61e517180da6c700cdf70553d02db3ba489989a24809b98b130467338e9c76e1"
-      crc64nvme: "Kd4KsgY0ce0="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/sbsa/datacenter-gpu-manager-4-core_4.6.1-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-core_4.6.1-1_arm64.deb
+      sha256: "a390524dc72dc3dcde9e69458abd7c4bf5d23611994c3edbcc4b376ec1f36286"
+      crc64nvme: "ZtsrR3tpgwY="
     - os: [ubuntu2204]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/sbsa/datacenter-gpu-manager-4-cuda13_4.6.0-1_arm64.deb
-      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-cuda13_4.6.0-1_arm64.deb
-      sha256: "72484b07f4dd550dd8b4a66fc2f570f8d817d0754dbb563b658a5d67ee4f4d48"
-      crc64nvme: "hUPWIrgQOdE="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/sbsa/datacenter-gpu-manager-4-cuda13_4.6.1-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-cuda13_4.6.1-1_arm64.deb
+      sha256: "628c0c0d6858409b49e8f77d49247a88c62abbb820922ac5db97eac9d39170cb"
+      crc64nvme: "INIJGQHnFzo="
     - os: [ubuntu2404]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/datacenter-gpu-manager-4-core_4.6.0-1_amd64.deb
-      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-core_4.6.0-1_amd64.deb
-      sha256: "fe2c94b4d80820c5f0a74fa0ecadb6b8a2779c1df937cdf43bce9951eaa97823"
-      crc64nvme: "MhO2p+MCoso="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/datacenter-gpu-manager-4-core_4.6.1-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-core_4.6.1-1_amd64.deb
+      sha256: "2467f15ef83df3fcc8334a7d0ffb8cfb0a3314eeadd21b8d463adfddbf4d47a0"
+      crc64nvme: "9ooHTSHOtvo="
     - os: [ubuntu2404]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/datacenter-gpu-manager-4-cuda13_4.6.0-1_amd64.deb
-      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-cuda13_4.6.0-1_amd64.deb
-      sha256: "0035cab742804f9fcb97bd93cebc7063a1b7834b4cfea2dbf05a494a2092e0ca"
-      crc64nvme: "FzrUa/s/qkg="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/datacenter-gpu-manager-4-cuda13_4.6.1-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-cuda13_4.6.1-1_amd64.deb
+      sha256: "9547f3d2b82617d8b7ec934f1a67504b98dab731142e7b6af8c684a039acbbde"
+      crc64nvme: "K+8TwwqpBYY="
     - os: [ubuntu2404]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/datacenter-gpu-manager-4-core_4.6.0-1_arm64.deb
-      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-core_4.6.0-1_arm64.deb
-      sha256: "61e517180da6c700cdf70553d02db3ba489989a24809b98b130467338e9c76e1"
-      crc64nvme: "Kd4KsgY0ce0="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/datacenter-gpu-manager-4-core_4.6.1-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-core_4.6.1-1_arm64.deb
+      sha256: "a390524dc72dc3dcde9e69458abd7c4bf5d23611994c3edbcc4b376ec1f36286"
+      crc64nvme: "ZtsrR3tpgwY="
     - os: [ubuntu2404]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/datacenter-gpu-manager-4-cuda13_4.6.0-1_arm64.deb
-      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-cuda13_4.6.0-1_arm64.deb
-      sha256: "72484b07f4dd550dd8b4a66fc2f570f8d817d0754dbb563b658a5d67ee4f4d48"
-      crc64nvme: "hUPWIrgQOdE="
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/datacenter-gpu-manager-4-cuda13_4.6.1-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-cuda13_4.6.1-1_arm64.deb
+      sha256: "628c0c0d6858409b49e8f77d49247a88c62abbb820922ac5db97eac9d39170cb"
+      crc64nvme: "INIJGQHnFzo="
   dcv:
     track: "latest"
     version: "2026.0-25174"
@@ -442,18 +430,18 @@ dependencies:
       crc64nvme: "iKYlLhyYmGo="
   efa:
     track: "latest"
-    version: "1.51.0"
+    version: "1.52.0"
     license: LicenseRef-AWS-EFA-Installer
     verify: gpg
     files:
-    - vendor_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.51.0.tar.gz
-      download_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.51.0.tar.gz
-      signature: https://efa-installer.amazonaws.com/aws-efa-installer-1.51.0.tar.gz.sig
-      sha256: "83993044fa4df3dc2f8b5c2f7051d61b9689441be023a2c92ea51d3f53f2465c"
+    - vendor_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
+      download_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
+      signature: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz.sig
+      sha256: "e44af72a7916c0f2820393985d45ce9f791598a37c3b19d0dcdea7a22981b569"
       crc64nvme: null
   efs_utils:
     track: "3.x"
-    version: "3.3.5"
+    version: "3.4.0"
     license: MIT
     verify: none
     files: []
@@ -618,15 +606,15 @@ dependencies:
       crc64nvme: "w+dOxIePdJ8="
   intel_mpi:
     track: "latest"
-    version: "2021.18.0.749"
+    version: "2021.19.2.17"
     license: LicenseRef-Intel-Simplified-Software-License
     verify: none
     files:
     - arch: x86_64
-      vendor_url: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/15ffbb84-3a9e-4e7b-8e90-a94e54b6c32b/intel-mpi-2021.18.0.749_offline.sh
-      pcluster_s3_path: impi/intel-mpi-2021.18.0.749_offline.sh
-      sha256: "a2afb95b3b9f85b9ddd32171e940a7b7cc02d7bbd6dca9d77a7bd405f3d62b73"
-      crc64nvme: "aXAHP4w8Zw0="
+      vendor_url: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/15ffbb84-3a9e-4e7b-8e90-a94e54b6c32b/intel-mpi-2021.19.2.17_offline.sh
+      pcluster_s3_path: impi/intel-mpi-2021.19.2.17_offline.sh
+      sha256: "e705da0eeedd05e0667cba5c84b6dba42057c298abd8d8481c1a8f9782f923fb"
+      crc64nvme: "dnsqcoQHgXQ="
   libjwt:
     track: "1.x"
     version: "1.18.4"
@@ -762,70 +750,70 @@ dependencies:
       crc64nvme: "2K0MNa09hMQ="
   nvidia_driver:
     track: "595.x"
-    version: "595.112.07"
+    version: "595.112.13"
     license: LicenseRef-NVIDIA-Driver-EULA
     verify: none
     files:
     - os: [amzn2023]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-amzn2023-595.112.07-1.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.07-1.0-1.x86_64.rpm
-      sha256: "f55b02217ced69f13d8be8f4f87fd1068dc96f59e7d2f60899b99e27955d259e"
-      crc64nvme: "fHctXWPY1Qk="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
+      sha256: "3afc8fb264d523377fb202df2b4d20c0d2fae0091b46792564525e5b62d1738e"
+      crc64nvme: "ngv2rL3wfmc="
     - os: [amzn2023]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-amzn2023-595.112.07-1.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.07-1.0-1.aarch64.rpm
-      sha256: "ddda20f5a23e3206d1e43b0d60e5114e541d6b8d532f4977ec63eac65b1b2beb"
-      crc64nvme: "AozVKPzWa8M="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
+      sha256: "417dc8ec749734343d2579863c395039e328bdda6ff36f591c43bbdd274a9cf5"
+      crc64nvme: "YSUcjAqsUoQ="
     - os: [rhel8, rocky8]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-rhel8-595.112.07-1.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.07-1.0-1.x86_64.rpm
-      sha256: "5eb8c110bfdb7b66def35b2037c445a6a5f1a127d336d95509d64db1ece87b81"
-      crc64nvme: "HEBEnv/+Eks="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
+      sha256: "a19d52847d7ad22bba689c7ee9df0c7d079d65c5e1c453a5e353e6bc67985151"
+      crc64nvme: "GAqY40JGbbI="
     - os: [rhel8, rocky8]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-rhel8-595.112.07-1.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.07-1.0-1.aarch64.rpm
-      sha256: "6f389cf862b823c1915f0bcd7d7701ad31f09767f89fc81fabcd22120e52abcf"
-      crc64nvme: "sGQomxpSxYI="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
+      sha256: "ec4ba6ddcc280cd7096b75fcb2ccac14329ec000d1b507353159502a6bfbd829"
+      crc64nvme: "0i2dRZWGPqY="
     - os: [rhel9, rocky9]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-rhel9-595.112.07-1.0-1.x86_64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.07-1.0-1.x86_64.rpm
-      sha256: "9bc612538148273091708ebcee6a7b6f2448a829e523f4efeb25e4e06a637037"
-      crc64nvme: "jFYxVYjnB4I="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
+      sha256: "b9c10d4dc9959aecf1b94dd41783df450cd463f5d47cf1eedf4c939e0531e58e"
+      crc64nvme: "XG/wYe1iUwg="
     - os: [rhel9, rocky9]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-rhel9-595.112.07-1.0-1.aarch64.rpm
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.07-1.0-1.aarch64.rpm
-      sha256: "dc572ca1c7e367d7e5fc51b902838868fa7cecc8c883ae808f169c2f5f5ef0ba"
-      crc64nvme: "uGnXFYRP1eA="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
+      sha256: "fd9346e5f7af8f4a1cb6264b09e5901ceac780c1756b7507b648fe0dab4828cb"
+      crc64nvme: "oEdw4x+JGAs="
     - os: [ubuntu2204]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.07_1.0-1_amd64.deb
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.07_1.0-1_amd64.deb
-      sha256: "44f909e19e782ec0fdd18e09168c920eb2d74e12a0dc0849fe1781574d844f27"
-      crc64nvme: "dAUlgPrEliA="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
+      sha256: "eef34f65b40673996e795c19394f55aa3a71da2abac8b4d4cf6fa09d214a8d7b"
+      crc64nvme: "2+cJLlwAWWs="
     - os: [ubuntu2204]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.07_1.0-1_arm64.deb
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.07_1.0-1_arm64.deb
-      sha256: "2b81787f811070c65d273b19d6b23bc0b680122e620cd478d11d7a8044676bb8"
-      crc64nvme: "eEtJGVYNQJU="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_arm64.deb
+      sha256: "e31b4ab5f42cd564516c03c49b1695efaa43f89d397af784e6d2990cb3c904b4"
+      crc64nvme: "OmWKxaylTO0="
     - os: [ubuntu2404]
       arch: x86_64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.07_1.0-1_amd64.deb
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.07_1.0-1_amd64.deb
-      sha256: "fe7aaf4df7430c3c081dc6ddfb6c44b74eef323fc88a452d72de349f839c509e"
-      crc64nvme: "L68BH3wvNzo="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_amd64.deb
+      sha256: "db9a475c1941b0da904589d5fce33ee99a7fc75ba4ed4804081b9a18e7775548"
+      crc64nvme: "vAXKCCR8UaM="
     - os: [ubuntu2404]
       arch: aarch64
-      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.07/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.07_1.0-1_arm64.deb
-      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.07_1.0-1_arm64.deb
-      sha256: "44839ad2750fc2be84c23c937d041f9bd1bdd258cd0248a6f07b805bd753a0a1"
-      crc64nvme: "yLazSnk+qkQ="
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_arm64.deb
+      sha256: "e437376d6bf3f2878f783b085a1818f83f22b05bbdf446c115d7b14490d28784"
+      crc64nvme: "qiqnRDbICi8="
   pmix:
     track: "5.0.x"
     version: "5.0.11"
@@ -837,58 +825,67 @@ dependencies:
       sha256: "11d91183c4fd77117d9e7f186a1f4fde182895314b18fc5783fee7e2e5595e88"
       crc64nvme: "dRuNNCC7be0="
   pypi_cfn:
-    version: "published-3.14"
+    version: "2026.12.09-af549e1f"
     license: NOASSERTION
     verify: pypi
     lock: pypi/cfn.lock
+    lock_sha256: "af549e1ff2741f15e8c317e7d30b8a7661466dc9197f4d7d15cae972a175009c"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/x86_64/pypi-cfn-dependencies-3.14-x86_64.tgz
-      sha256: "b08d3533de5bcafb0609596ce8d617b8dd027c95d5f5269f02c36d830cc54365"
-      crc64nvme: "5srZjAxrAfg="
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.09-af549e1f-cfn.tgz
+      build: pypi_bundle
+      sha256: "59d1b951bd7fb088a6438c1786aa0ba26d5e9cb3e8ca12eed81d0929b008d47e"
+      crc64nvme: "K3xch+tAU94="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/aarch64/pypi-cfn-dependencies-3.14-aarch64.tgz
-      sha256: "e9d32c447b00e721bb77978ed47e4454caf83ea047523ad28bf4786e4e3d6bd7"
-      crc64nvme: "9NI/+S+TjIk="
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.09-af549e1f-cfn.tgz
+      build: pypi_bundle
+      sha256: "59d1b951bd7fb088a6438c1786aa0ba26d5e9cb3e8ca12eed81d0929b008d47e"
+      crc64nvme: "K3xch+tAU94="
   pypi_cookbook:
-    version: "published-3.14"
+    version: "2026.12.09-a4a58663"
     license: NOASSERTION
     verify: pypi
     lock: pypi/cookbook.lock
+    lock_sha256: "a4a58663790961ddbdc5248336042e6d5704bd3758e0a0830c6ded761ce99ce9"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
-      sha256: "65f173d33f1f17ac091b6efddb95c51e12a890ee0498fec841616b2c5cf8aeac"
-      crc64nvme: "pY1WXDYhnIA="
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.09-a4a58663-cookbook.tgz
+      build: pypi_bundle
+      sha256: "7e6046536242898b4957b0e41456bc306fc8f073b1eeec828c528086004caccf"
+      crc64nvme: "+BMEGjttGcQ="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/aarch64/pypi-cookbook-dependencies-3.14-aarch64.tgz
-      sha256: "9e3f041bec70783e66b33d26fabff9b51e329d949eae9b77039d9a96a8b072db"
-      crc64nvme: "rmOzlfyTCG4="
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.09-a4a58663-cookbook.tgz
+      build: pypi_bundle
+      sha256: "4c75e599fd269e95e4fa68f1fd374f91c447d0635d3e642b95c198891790e312"
+      crc64nvme: "hm/a5fXO3O0="
   pypi_node:
-    version: "published-3.14"
+    version: "2026.12.09-e304d90b"
     license: NOASSERTION
     verify: pypi
     lock: pypi/node.lock
+    lock_sha256: "e304d90b14328e731d1186e83ed6659af05a5a8e2459329331d98318cdfcdbde"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/x86_64/pypi-node-dependencies-3.14-x86_64.tgz
-      sha256: "6518c40225833a4fc5a020fd5ead7c330d461a2353b68e6509ad652ac38b0458"
-      crc64nvme: "LmwQwejJUB8="
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.09-e304d90b-node.tgz
+      build: pypi_bundle
+      sha256: "73976f217c7b05747fc1a52570d3da7fa4003ebc87304b9ad4ea2e2fe95d6b7f"
+      crc64nvme: "tyG1Iqw/dFc="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/aarch64/pypi-node-dependencies-3.14-aarch64.tgz
-      sha256: "54516ee5bf78bdc98179ce2aa8c17daea5f811a6c4804730a2d52a8c636348ec"
-      crc64nvme: "eLwIcoMs2Bw="
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.09-e304d90b-node.tgz
+      build: pypi_bundle
+      sha256: "73976f217c7b05747fc1a52570d3da7fa4003ebc87304b9ad4ea2e2fe95d6b7f"
+      crc64nvme: "tyG1Iqw/dFc="
   python:
     track: "3.14.x"
-    version: "3.14.10"
+    version: "3.14.11"
     license: PSF-2.0
     verify: sigstore
     files:
-    - vendor_url: https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tgz
-      pcluster_s3_path: dependencies/python/Python-3.14.10.tgz
-      signature: https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tgz.sigstore
-      sha256: "9e4996c19ae5a3df31f10c37723661f71d3455d73bd005f79df7098e5cc13192"
-      crc64nvme: "qW+jiSo+0/I="
+    - vendor_url: https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tgz
+      pcluster_s3_path: dependencies/python/Python-3.14.11.tgz
+      signature: https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tgz.sigstore
+      sha256: "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4"
+      crc64nvme: "n1y9QhA7gT8="
   pyxis:
     track: "latest"
     version: "0.24.0"
@@ -901,14 +898,15 @@ dependencies:
       crc64nvme: "6WqGTAF9g3s="
   slurm:
     track: "25-11.x"
-    version: "25-11-8-1"
+    version: "25-11-9-1"
     license: LicenseRef-GPL-2.0-with-OpenSSL-exception
     verify: sha_file
     files:
-    - vendor_url: https://github.com/SchedMD/slurm/archive/slurm-25-11-8-1.tar.gz
-      pcluster_s3_path: dependencies/slurm/slurm-25-11-8-1.tar.gz
-      sha256: "f0931ef293563fb2277cdd5307c5bb2ef934ac254118a8e1a6add50bdc040340"
-      crc64nvme: "VzHl7QgYbWQ="
+    - vendor_url: https://github.com/SchedMD/slurm/releases/download/slurm-25-11-9-1/slurm-25.11.9.tar.bz2
+      pcluster_s3_path: dependencies/slurm/slurm-25.11.9.tar.bz2
+      checksum_url: https://download.schedmd.com/slurm/SHA256
+      sha256: "d238138c6c029045f3764b75f142171266992d07f47970e089fae386b1031cdb"
+      crc64nvme: "8l5naY3waYc="
   stunnel:
     track: "latest"
     version: "5.82"
