@@ -15,17 +15,11 @@
 # OR CONDITIONS OF ANY KIND, express or implied. See the License for the specific language governing permissions and
 # limitations under the License.
 
-jwt_version = node['cluster']['jwt']['version']
-jwt_url = "#{node['cluster']['jwt']['base_url']}/v#{jwt_version}.tar.gz"
+jwt_version = dependency_version('libjwt')
 jwt_tarball = "#{node['cluster']['sources_dir']}/libjwt-#{jwt_version}.tar.gz"
 
-remote_file jwt_tarball do
-  source jwt_url
-  mode '0644'
-  retries 3
-  retry_delay 5
-  checksum node['cluster']['jwt']['sha256']
-  action :create_if_missing
+dependency_download 'libjwt' do
+  destination jwt_tarball
 end
 
 jwt_dependencies 'Install jwt dependencies'

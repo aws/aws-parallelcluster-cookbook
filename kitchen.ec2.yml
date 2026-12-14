@@ -1,5 +1,8 @@
 <%
   require 'json'
+  require 'yaml'
+  # Cinc version from dependencies.yaml, the same one build-image installs.
+  cinc_version = YAML.load_file(File.join(File.dirname(File.expand_path(ENV['KITCHEN_YAML'] || 'kitchen.yml')), 'cookbooks/aws-parallelcluster-shared/files/dependencies.yaml'))['dependencies']['cinc']['version']
   pcluster_version = ENV['KITCHEN_PCLUSTER_VERSION'] || '3.17.0'
   pcluster_prefix = "aws-parallelcluster-#{pcluster_version}"
 
@@ -74,7 +77,7 @@ transport:
 
 provisioner:
   product_name: cinc
-  product_version: 18.4.12
+  product_version: <%= cinc_version %>
   install_strategy: once
   chef_omnibus_url: https://omnitruck.cinc.sh/install.sh
   chef_omnibus_root: /opt/cinc

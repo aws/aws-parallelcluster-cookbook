@@ -35,10 +35,22 @@ describe 'mysql_client:setup' do
           end
         end
         cached(:package_platform) { "el/#{el_version}/#{architecture}" }
-        cached(:package_base_url) { "#{mysql_base_url}/#{package_platform}" }
+        cached(:components) { %w(common client-plugins libs devel) }
         cached(:mysql_rpm_filenames) do
-          components = %w(common client-plugins libs devel)
           components.map { |c| "mysql-community-#{c}-#{package_version}.el#{el_version}.#{architecture}.rpm" }
+        end
+        cached(:mysql_dependency) do
+          files = mysql_rpm_filenames.map do |rpm|
+            { 'arch' => architecture,
+              'vendor_url' => "https://repo.mysql.com/yum/mysql-8.4-community/#{package_platform}/#{rpm}",
+              'pcluster_s3_path' => "mysql/#{package_platform}/#{rpm}", 'sha256' => 'abc' }
+          end
+          { 'version' => package_source_version, 'files' => files }
+        end
+        cached(:mysql_source_dependency) do
+          { 'version' => package_source_version,
+            'files' => [{ 'vendor_url' => "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-#{package_source_version}.tar.gz",
+                          'pcluster_s3_path' => "mysql/source/mysql-#{package_source_version}.tar.gz", 'sha256' => 'def' }] }
         end
         # Ubuntu installs from the apt repository by package name; RHEL-based
         # platforms install the downloaded RPMs directly (see mysql_rpm_filenames).
@@ -54,9 +66,8 @@ describe 'mysql_client:setup' do
             node.automatic['kernel']['machine'] = architecture
             node.override['cluster']['sources_dir'] = source_dir
             node.override['cluster']['artifacts_s3_url'] = s3_url
-            node.override['cluster']['mysql']['version'] = package_version
-            node.override['cluster']['mysql']['source_version'] = package_source_version
-            node.override['cluster']['mysql']['base_url'] = mysql_base_url
+            node.override['cluster']['mysql'] = mysql_dependency
+            node.override['cluster']['mysql_source'] = mysql_source_dependency
           end
           ConvergeMysqlClient.setup(runner)
         end
@@ -68,12 +79,9 @@ describe 'mysql_client:setup' do
 
         if %w(amazon centos redhat rocky).include?(platform)
           it 'downloads each MySQL RPM and installs them in one transaction' do
-            mysql_rpm_filenames.each do |rpm|
-              is_expected.to create_if_missing_remote_file("/tmp/#{rpm}")
-                .with(source: "#{package_base_url}/#{rpm}")
-                .with(mode: '0644')
-                .with(retries: 3)
-                .with(retry_delay: 5)
+            mysql_dependency['files'].zip(mysql_rpm_filenames).each do |record, rpm|
+              is_expected.to download_dependency_download("mysql #{rpm}")
+                .with(dependency: 'mysql', file_record: record, destination: "/tmp/#{rpm}")
             end
 
             is_expected.to run_bash('Install MySQL packages')
@@ -81,7 +89,7 @@ describe 'mysql_client:setup' do
               .with(group: 'root')
               .with(cwd: '/tmp')
               .with(code: %(        set -e
-        yum install -y #{mysql_rpm_filenames.join(' ')}
+        yum install -y #{mysql_rpm_filenames.map { |rpm| "/tmp/#{rpm}" }.join(' ')}
 ))
           end
 

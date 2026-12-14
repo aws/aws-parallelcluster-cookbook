@@ -20,10 +20,17 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   storage, or leave the permissions of the file system unchanged when `SetPermissions` is `false`.
 
 **CHANGES**
+- Read every third-party dependency (versions, file names and URLs) from
+  `cookbooks/aws-parallelcluster-shared/files/dependencies.yaml`. Each dependency is an entry under `cluster.<name>`
+  (e.g. `cluster.efa`, `cluster.cuda`). To install another version through `DevSettings/Cookbook/ExtraChefAttributes`,
+  override its version and files, e.g.
+  `{"cluster": {"efa": {"version": "1.52.0", "files": [{"download_url": "..."}]}}}`.
 - Run the GPU health check only on the GPUs allocated to the job, to avoid interfering with other jobs on the node,
   and run the checks of concurrent jobs at the same time instead of skipping them. Concurrent checks require the
   `nvidia-dcgm` service not to be running.
 **BUG FIXES**
+- Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
+  by default.
 - Fix the custom action executor logging the session token and the access key id of the node credentials, as part of
   the signed requests used to download custom action scripts from S3.
 - Fix compute nodes not being replaced according to `QueueUpdateStrategy` when updating the `SubnetIds`

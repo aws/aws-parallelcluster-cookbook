@@ -18,7 +18,3 @@ end
 
 use 'partial/_nvidia_repo_common.rb'
 use 'partial/_nvidia_repo_rhel.rb'
-
-def local_repo_platform
-  'amzn2023'
-end

@@ -20,35 +20,30 @@ describe 'aws-parallelcluster-slurm::install_jwt' do
       cached(:cluster_sources_dir) { '/path/to/cluster/sources/dir' }
       cached(:jwt_version) { '1.2.3' }
       cached(:jwt_checksum) { 'somechecksum' }
-      cached(:default_base_url) { "#{cluster_artifacts_s3_url}/dependencies/jwt" }
 
       {
-        'default S3 base_url' => nil,
-        'base_url overridden via ExtraChefAttributes' => 'https://fake-public.example.DOMAIN/libjwt',
-      }.each do |scenario, override_url|
+        'the dependencies.yaml entry is used' => nil,
+      }.each do |scenario, _override_url|
         context "when #{scenario}" do
-          cached(:expected_base_url) { override_url || default_base_url }
           cached(:chef_run) do
             runner = runner(platform: platform, version: version) do |node|
               RSpec::Mocks.configuration.allow_message_expectations_on_nil = true
 
               node.override['cluster']['artifacts_s3_url'] = cluster_artifacts_s3_url
               node.override['cluster']['sources_dir'] = cluster_sources_dir
-              node.override['cluster']['jwt']['version'] = jwt_version
-              node.override['cluster']['jwt']['sha256'] = jwt_checksum
-              node.override['cluster']['jwt']['base_url'] = override_url if override_url
+              node.override['cluster']['libjwt'] = {
+                'version' => jwt_version,
+                'files' => [{ 'vendor_url' => "https://github.com/benmcollins/libjwt/archive/refs/tags/v#{jwt_version}.tar.gz",
+                              'pcluster_s3_path' => "dependencies/jwt/v#{jwt_version}.tar.gz", 'sha256' => jwt_checksum }],
+              }
             end
             allow_any_instance_of(Object).to receive(:nvidia_enabled?).and_return(true)
             runner.converge(described_recipe)
           end
 
-          it 'downloads libjwt from the expected URL' do
-            is_expected.to create_if_missing_remote_file("#{cluster_sources_dir}/libjwt-#{jwt_version}.tar.gz").with(
-              source: "#{expected_base_url}/v#{jwt_version}.tar.gz",
-              mode: '0644',
-              retries: 3,
-              retry_delay: 5,
-              checksum: jwt_checksum
+          it 'downloads libjwt from dependencies.yaml' do
+            is_expected.to download_dependency_download('libjwt').with(
+              destination: "#{cluster_sources_dir}/libjwt-#{jwt_version}.tar.gz"
             )
           end
 

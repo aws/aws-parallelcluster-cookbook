@@ -1,10 +1,7 @@
 # Python Version
-default['cluster']['python-version'] = '3.14.10'
-default['cluster']['python-major-minor-version'] = '3.14'
-
-# Test mode: install Python and dependencies from internet instead of pre-built S3 packages
-# Set to true when testing new Python versions before artifacts are available in S3
-default['cluster']['install_python_from_internet'] = false
+# Derived from dependencies.yaml; used in virtualenv paths.
+default['cluster']['python-version'] = node['cluster']['python']['version']
+default['cluster']['python-major-minor-version'] = node['cluster']['python-version'].split('.')[0, 2].join('.')
 
 # Opt-out: install the aws-parallelcluster-node package from PyPI instead of the
 # official S3 bucket.

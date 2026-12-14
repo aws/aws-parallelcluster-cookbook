@@ -98,26 +98,36 @@ describe 'dcv:packages' do
   for_all_oses do |platform, version|
     context "on #{platform}#{version}" do
       cached(:dcv_version) { 'dcv_version-patch' }
-      cached(:dcv_server_version) { 'dcv_server_version' }
-      cached(:dcv_webviewer_version) { 'dcv_webviewer_version' }
-      cached(:dcv_gl_version) { 'dcv_gl_version' }
-      cached(:xdcv_version) { 'xdcv_version' }
       cached(:dcv_url_arch) { 'url_arch' }
-      cached(:dcv_pkg_arch) { 'pkg_arch' }
       cached(:base_os) { 'base_os' }
+      cached(:tarball_platform) do
+        if platform == 'ubuntu'
+          base_os
+        elsif platform == 'amazon'
+          'amzn2023'
+        else
+          "el#{version}"
+        end
+      end
+      cached(:dcv_package) { "nice-dcv-#{dcv_version}-#{tarball_platform}-#{dcv_url_arch}" }
+      cached(:ext) { platform == 'ubuntu' ? '_2026.0.1-1_amd64.base_os.deb' : '-2026.0.1-1.el9.x86_64.rpm' }
+      # The extracted tarball holds one build of each package, plus packages the cookbook doesn't install.
+      cached(:tarball_files) do
+        %w(nice-dcv-server nice-xdcv nice-dcv-web-viewer nice-dcv-gl nice-dcv-gltest nice-dcv-simple-external-authenticator)
+          .map { |name| "#{name}#{ext}" }
+      end
 
       cached(:chef_run) do
         allow_any_instance_of(Object).to receive(:arm_instance?).and_return(false)
         stubs_for_resource('dcv') do |res|
           allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
-          allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
         end
         runner(platform: platform, version: version, step_into: ['dcv']) do |node|
-          node.override['cluster']['dcv']['version'] = dcv_version
-          node.override['cluster']['dcv']['server']['version'] = dcv_server_version
-          node.override['cluster']['dcv']['xdcv']['version'] = xdcv_version
-          node.override['cluster']['dcv']['web_viewer']['version'] = dcv_webviewer_version
-          node.override['cluster']['dcv']['gl']['version'] = dcv_gl_version
+          node.override['cluster']['dcv'] = {
+            'version' => dcv_version,
+            'files' => [{ 'vendor_url' => "https://d1uj6qtbmh3dt5.cloudfront.net/#{dcv_package}.tgz",
+                          'pcluster_s3_path' => "dependencies/dcv/#{dcv_package}.tgz", 'sha256' => 'abc' }],
+          }
           node.override['cluster']['base_os'] = base_os
         end
       end
@@ -126,29 +136,24 @@ describe 'dcv:packages' do
         chef_run.find_resource('dcv', 'nothing')
       end
 
-      it 'sets dcv packages' do
-        if platform == 'ubuntu'
-          expect(resource.dcv_package).to eq("nice-dcv-#{dcv_version}-#{base_os}-#{dcv_url_arch}")
-          expect(resource.dcv_server).to eq("nice-dcv-server_#{dcv_server_version}_#{dcv_pkg_arch}.#{base_os}.deb")
-          expect(resource.xdcv).to eq("nice-xdcv_#{xdcv_version}_#{dcv_pkg_arch}.#{base_os}.deb")
-          expect(resource.dcv_web_viewer).to eq("nice-dcv-web-viewer_#{dcv_webviewer_version}_#{dcv_pkg_arch}.#{base_os}.deb")
-          expect(resource.dcv_gl).to eq("/nice-dcv-gl_#{dcv_gl_version}_#{dcv_pkg_arch}.#{base_os}.deb")
-        elsif "#{platform}#{version}" == "amazon2023"
-          dcv_platform_version_pkg = "amzn2023"
-          expect(resource.dcv_package).to eq("nice-dcv-#{dcv_version}-#{dcv_platform_version_pkg}-#{dcv_url_arch}")
-          expect(resource.dcv_server).to eq("nice-dcv-server-#{dcv_server_version}.#{dcv_platform_version_pkg}.#{dcv_url_arch}.rpm")
-          expect(resource.xdcv).to eq("nice-xdcv-#{xdcv_version}.#{dcv_platform_version_pkg}.#{dcv_url_arch}.rpm")
-          expect(resource.dcv_web_viewer).to eq("nice-dcv-web-viewer-#{dcv_webviewer_version}.#{dcv_platform_version_pkg}.#{dcv_url_arch}.rpm")
-          expect(resource.dcv_gl).to eq("nice-dcv-gl-#{dcv_gl_version}.#{dcv_platform_version_pkg}.#{dcv_url_arch}.rpm")
-        else
-          dcv_platform_version = version.to_i
-          dcv_platform_version_pkg = "el" + version
-          expect(resource.dcv_package).to eq("nice-dcv-#{dcv_version}-#{dcv_platform_version_pkg}-#{dcv_url_arch}")
-          expect(resource.dcv_server).to eq("nice-dcv-server-#{dcv_server_version}.el#{dcv_platform_version}.#{dcv_url_arch}.rpm")
-          expect(resource.xdcv).to eq("nice-xdcv-#{xdcv_version}.el#{dcv_platform_version}.#{dcv_url_arch}.rpm")
-          expect(resource.dcv_web_viewer).to eq("nice-dcv-web-viewer-#{dcv_webviewer_version}.el#{dcv_platform_version}.#{dcv_url_arch}.rpm")
-          expect(resource.dcv_gl).to eq("nice-dcv-gl-#{dcv_gl_version}.el#{dcv_platform_version}.#{dcv_url_arch}.rpm")
+      before do
+        dir = "#{chef_run.node['cluster']['sources_dir']}/#{dcv_package}"
+        allow(::Dir).to receive(:glob).and_call_original
+        allow(::Dir).to receive(:glob).with(start_with("#{dir}/")) do |pattern|
+          tarball_files.map { |f| "#{dir}/#{f}" }.select { |f| ::File.fnmatch(pattern, f) }
         end
+      end
+
+      it 'names the tarball directory after the yaml file' do
+        expect(resource.dcv_package).to eq(dcv_package)
+      end
+
+      it 'finds the packages of the extracted tarball by name' do
+        expect(resource.dcv_server).to eq("nice-dcv-server#{ext}")
+        expect(resource.xdcv).to eq("nice-xdcv#{ext}")
+        expect(resource.dcv_web_viewer).to eq("nice-dcv-web-viewer#{ext}")
+        # nice-dcv-gltest must not match
+        expect(resource.dcv_gl).to eq("nice-dcv-gl#{ext}")
       end
     end
   end
@@ -216,73 +221,6 @@ describe 'dcv:dcv_gpu_accel_supported?' do
   end
 end
 
-describe 'dcv:dcv_url' do
-  for_all_oses do |platform, version|
-    context "on #{platform}#{version}" do
-      cached(:dcv_major_minor) { 'major.minor' }
-      cached(:dcv_version) { "#{dcv_major_minor}-patch" }
-      cached(:dcv_package) { "dcv_package" }
-      cached(:chef_run) do
-        allow_any_instance_of(Object).to receive(:arm_instance?).and_return(false)
-        runner(platform: platform, version: version, step_into: ['dcv']) do |node|
-          node.override['cluster']['dcv']['version'] = dcv_version
-        end
-      end
-      cached(:node) { chef_run.node }
-      cached(:resource) do
-        stubs_for_resource('dcv') do |res|
-          allow(res).to receive(:dcv_package).and_return(dcv_package)
-        end
-        ConvergeDcv.nothing(chef_run)
-        chef_run.find_resource('dcv', 'nothing')
-      end
-
-      it 'returns dcv_url' do
-        expect(resource.dcv_url).to eq("#{node['cluster']['artifacts_s3_url']}/dependencies/dcv/#{dcv_package}.tgz")
-      end
-    end
-  end
-end
-
-# Tests for dcv_url construction for the default S3 base_url and an overridden base_url.
-describe 'dcv:dcv_url download URL construction' do
-  for_all_oses do |platform, version|
-    context "on #{platform}#{version}" do
-      cached(:dcv_major_minor) { 'major.minor' }
-      cached(:dcv_version) { "#{dcv_major_minor}-patch" }
-      cached(:dcv_package) { "dcv_package" }
-
-      [
-        ['default S3 base_url', nil],
-        ['overridden public base_url', 'https://fake-public.example.DOMAIN/dcv'],
-      ].each do |scenario, base_url|
-        context "with #{scenario}" do
-          cached(:chef_run) do
-            allow_any_instance_of(Object).to receive(:arm_instance?).and_return(false)
-            runner(platform: platform, version: version, step_into: ['dcv']) do |node|
-              node.override['cluster']['dcv']['version'] = dcv_version
-              node.override['cluster']['dcv']['base_url'] = base_url if base_url
-            end
-          end
-          cached(:node) { chef_run.node }
-          cached(:expected_base_url) { base_url || "#{node['cluster']['artifacts_s3_url']}/dependencies/dcv" }
-          cached(:resource) do
-            stubs_for_resource('dcv') do |res|
-              allow(res).to receive(:dcv_package).and_return(dcv_package)
-            end
-            ConvergeDcv.nothing(chef_run)
-            chef_run.find_resource('dcv', 'nothing')
-          end
-
-          it 'returns dcv_url built from the expected base_url' do
-            expect(resource.dcv_url).to eq("#{expected_base_url}/#{dcv_package}.tgz")
-          end
-        end
-      end
-    end
-  end
-end
-
 describe 'dcv:dcv_tarball' do
   for_all_oses do |platform, version|
     context "on #{platform}#{version}" do
@@ -292,7 +230,10 @@ describe 'dcv:dcv_tarball' do
         allow_any_instance_of(Object).to receive(:arm_instance?).and_return(false)
         runner(platform: platform, version: version, step_into: ['dcv']) do |node|
           node.override['cluster']['sources_dir'] = sources_dir
-          node.override['cluster']['dcv']['version'] = dcv_version
+          node.override['cluster']['dcv'] = {
+            'version' => dcv_version,
+            'files' => [{ 'vendor_url' => 'https://d1uj6qtbmh3dt5.cloudfront.net/nice-dcv-x.tgz', 'pcluster_s3_path' => 'dependencies/dcv/nice-dcv-x.tgz', 'sha256' => 'abc' }],
+          }
         end
       end
       cached(:node) { chef_run.node }
@@ -301,8 +242,12 @@ describe 'dcv:dcv_tarball' do
         chef_run.find_resource('dcv', 'nothing')
       end
 
-      it 'returns dcv_tarball' do
-        expect(resource.dcv_tarball).to eq("#{sources_dir}/dcv-#{dcv_version}.tgz")
+      it 'returns dcv_tarball named after the dependencies.yaml file' do
+        expect(resource.dcv_tarball).to eq("#{sources_dir}/nice-dcv-x.tgz")
+      end
+
+      it 'returns the directory the tarball extracts to' do
+        expect(resource.dcv_package).to eq('nice-dcv-x')
       end
     end
   end
@@ -361,6 +306,7 @@ describe 'dcv:setup' do
       cached(:dcv_server)  { 'dcv_server' }
       cached(:xdcv) { 'xdcv' }
       cached(:dcv_web_viewer) { 'dcv_web_viewer' }
+      cached(:dcv_gl) { 'dcv_gl' }
       cached(:dcv_url) { 's3://dcv_url' }
       cached(:dcvauth_virtualenv) { 'dcvauth_virtualenv' }
       cached(:dcvauth_virtualenv_path) { 'dcvauth_virtualenv_path' }
@@ -389,6 +335,7 @@ describe 'dcv:setup' do
           allow(res).to receive(:dcv_server).and_return(dcv_server)
           allow(res).to receive(:xdcv).and_return(xdcv)
           allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+          allow(res).to receive(:dcv_gl).and_return(dcv_gl)
           allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
           allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
           allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -420,6 +367,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -513,13 +461,7 @@ describe 'dcv:setup' do
         end
 
         it 'downloads DCV packages' do
-          is_expected.to create_remote_file(dcv_tarball).with(
-            source: dcv_url,
-            mode: '0644',
-            checksum: checksum,
-            retries: 3,
-            retry_delay: 5
-          )
+          is_expected.to download_dependency_download('dcv').with(destination: dcv_tarball)
         end
 
         it 'extracts DCV packages' do
@@ -610,6 +552,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -652,6 +595,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -686,6 +630,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -719,6 +664,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -749,6 +695,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -777,6 +724,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -1077,77 +1025,6 @@ describe 'dcv:configure' do
 
         it 'does not disable NVIDIA EGL platform config files when nvidia is not installed' do
           is_expected.not_to run_execute('disable nvidia egl platform on non-gpu instances')
-        end
-      end
-    end
-  end
-end
-
-# Tests the DCV tarball checksum override: the hardcoded per-arch/os sha is verified
-# only on the default S3 mirror. When base_url is overridden the checksum is skipped,
-# because default_artifacts_url? returns false.
-describe 'dcv:setup checksum override behavior' do
-  cluster_artifacts_s3_url = 'https://aws_region-aws-parallelcluster.s3.AWS_REGION.AWS_DOMAIN'
-  s3_dcv_base_url = "#{cluster_artifacts_s3_url}/dependencies/dcv"
-  public_dcv_base_url = 'https://fake-public.example.DOMAIN/dcv'
-
-  for_all_oses do |platform, version|
-    cached(:sources_dir) { 'sources_dir' }
-    cached(:dcv_tarball) { 'dcv_tarball' }
-    cached(:checksum) { 'checksum' }
-    cached(:dcv_package) { 'dcv_package' }
-    cached(:dcv_server) { 'dcv_server' }
-    cached(:xdcv) { 'xdcv' }
-    cached(:dcv_web_viewer) { 'dcv_web_viewer' }
-    cached(:dcvauth_virtualenv) { 'dcvauth_virtualenv' }
-    cached(:dcvauth_virtualenv_path) { 'dcvauth_virtualenv_path' }
-    cached(:alinux_prereq_packages) { 'alinux_prereq_packages' }
-
-    [
-      ['default S3 base_url', s3_dcv_base_url, true],
-      ['overridden public base_url', public_dcv_base_url, false],
-    ].each do |scenario, base_url, checksum_expected|
-      context "on #{platform}#{version} with #{scenario}" do
-        cached(:chef_run) do
-          stub_command('which getenforce').and_return(true)
-          stub_command('grubby --info=ALL | grep -q "selinux=0"').and_return(false)
-          allow_any_instance_of(Object).to receive(:arm_instance?).and_return(false)
-          allow(::File).to receive(:exist?).with('/etc/dcv/dcv.conf').and_return(false)
-          allow(::File).to receive(:exist?).with(dcv_tarball).and_return(false)
-          stubs_for_resource('dcv') do |res|
-            allow(res).to receive(:dcv_sha256sum).and_return(checksum)
-            allow(res).to receive(:dcv_supported?).and_return(true)
-            allow(res).to receive(:prereq_packages).and_return(alinux_prereq_packages) if platform == 'amazon'
-            allow(res).to receive(:dcv_package).and_return(dcv_package)
-            allow(res).to receive(:dcv_server).and_return(dcv_server)
-            allow(res).to receive(:xdcv).and_return(xdcv)
-            allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
-            allow(res).to receive(:dcv_tarball).and_return(dcv_tarball)
-            allow(res).to receive(:dcvauth_virtualenv).and_return(dcvauth_virtualenv)
-            allow(res).to receive(:dcvauth_virtualenv_path).and_return(dcvauth_virtualenv_path)
-          end
-          runner = runner(platform: platform, version: version, step_into: ['dcv']) do |node|
-            node.override['cluster']['sources_dir'] = sources_dir
-            node.override['cluster']['artifacts_s3_url'] = cluster_artifacts_s3_url
-            node.override['cluster']['dcv']['base_url'] = base_url
-          end
-          ConvergeDcv.setup(runner)
-        end
-
-        it 'downloads the DCV tarball' do
-          is_expected.to create_remote_file(dcv_tarball).with(source: "#{base_url}/#{dcv_package}.tgz")
-        end
-
-        if checksum_expected
-          it 'verifies checksum on default S3 download' do
-            remote_file = chef_run.find_resource('remote_file', dcv_tarball)
-            expect(remote_file.checksum).to eq(checksum)
-          end
-        else
-          it 'skips checksum when base_url is overridden' do
-            remote_file = chef_run.find_resource('remote_file', dcv_tarball)
-            expect(remote_file.checksum).to be_nil
-          end
         end
       end
     end

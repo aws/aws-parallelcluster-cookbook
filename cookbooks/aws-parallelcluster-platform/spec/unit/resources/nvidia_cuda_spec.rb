@@ -11,13 +11,34 @@ class ConvergeNvidiaCuda
   end
 end
 
+def cuda_dependency(version)
+  {
+    'version' => version,
+    'files' => [
+      { 'vendor_url' => 'https://developer.download.nvidia.com/compute/cuda/local_installers/cuda-repo.rpm',
+        'pcluster_s3_path' => 'dependencies/cuda/cuda-repo.rpm', 'sha256' => 'abc' },
+    ],
+  }
+end
+
+def cuda_samples_dependency
+  {
+    'version' => '1.2',
+    'files' => [
+      { 'vendor_url' => 'https://github.com/NVIDIA/cuda-samples/archive/refs/tags/v1.2.tar.gz',
+        'pcluster_s3_path' => 'dependencies/cuda/samples/v1.2.tar.gz', 'sha256' => 'def' },
+    ],
+  }
+end
+
 describe 'nvidia_cuda helpers' do
   cached(:cuda_version) { '1.2.3' }
 
   cached(:chef_run) do
     allow_any_instance_of(Object).to receive(:nvidia_enabled?).and_return(false)
     ChefSpec::SoloRunner.new(step_into: ['nvidia_cuda']) do |node|
-      node.override['cluster']['nvidia']['cuda']['version'] = cuda_version
+      node.override['cluster']['cuda'] = cuda_dependency(cuda_version)
+      node.override['cluster']['cuda_samples'] = cuda_samples_dependency
     end
   end
   cached(:resource) do
@@ -25,7 +46,7 @@ describe 'nvidia_cuda helpers' do
     chef_run.find_resource('nvidia_cuda', 'setup')
   end
 
-  it 'takes the cuda version from the attribute' do
+  it 'takes the cuda version from dependencies.yaml' do
     expect(resource.cuda_version).to eq(cuda_version)
   end
 
@@ -44,33 +65,8 @@ describe 'nvidia_cuda helpers' do
     expect(resource.cuda_path).to eq('/usr/local/cuda')
   end
 
-  it 'computes the samples archive and url' do
+  it 'computes the samples archive' do
     expect(resource.cuda_samples_archive).to eq('/tmp/cuda-sample.tar.gz')
-    expect(resource.cuda_samples_url).to eq("#{resource.node['cluster']['nvidia']['cuda']['samples_base_url']}/v1.2.tar.gz")
-  end
-end
-
-describe 'nvidia_cuda: overriding samples_base_url to a public URL' do
-  cached(:cuda_version) { '1.2.3' }
-  # Fake URL: test only verifies the configured attribute value is used.
-  cached(:samples_base_url) { 'https://example.com/cuda-samples/archive/refs/tags' }
-
-  cached(:chef_run) do
-    allow_any_instance_of(Object).to receive(:nvidia_enabled?).and_return(true)
-    allow_any_instance_of(Object).to receive(:on_docker?).and_return(false)
-    mock_file_exists('/usr/local/cuda', false)
-    mock_file_exists('/usr/local/cuda-1.2/samples', false)
-    runner = runner(platform: 'amazon', version: '2023', step_into: ['nvidia_cuda']) do |node|
-      node.override['cluster']['nvidia']['cuda']['version'] = cuda_version
-      node.override['cluster']['nvidia']['cuda']['samples_base_url'] = samples_base_url
-    end
-    ConvergeNvidiaCuda.setup(runner)
-  end
-
-  it 'downloads the cuda samples from the configured URL' do
-    is_expected.to create_remote_file('/tmp/cuda-sample.tar.gz').with(
-      source: "#{samples_base_url}/v1.2.tar.gz"
-    )
   end
 end
 
@@ -82,7 +78,8 @@ describe 'nvidia_cuda:setup' do
       cached(:chef_run) do
         allow_any_instance_of(Object).to receive(:nvidia_enabled?).and_return(false)
         runner = runner(platform: platform, version: version, step_into: ['nvidia_cuda']) do |node|
-          node.override['cluster']['nvidia']['cuda']['version'] = cuda_version
+          node.override['cluster']['cuda'] = cuda_dependency(cuda_version)
+          node.override['cluster']['cuda_samples'] = cuda_samples_dependency
         end
         ConvergeNvidiaCuda.setup(runner)
       end
@@ -98,14 +95,15 @@ describe 'nvidia_cuda:setup' do
         allow_any_instance_of(Object).to receive(:on_docker?).and_return(false)
         mock_file_exists('/usr/local/cuda', true)
         runner = runner(platform: platform, version: version, step_into: ['nvidia_cuda']) do |node|
-          node.override['cluster']['nvidia']['cuda']['version'] = cuda_version
+          node.override['cluster']['cuda'] = cuda_dependency(cuda_version)
+          node.override['cluster']['cuda_samples'] = cuda_samples_dependency
         end
         ConvergeNvidiaCuda.setup(runner)
       end
 
       it 'skips the entire cuda setup' do
         is_expected.not_to install_package('cuda-toolkit-1-2')
-        is_expected.not_to create_remote_file('/tmp/cuda-sample.tar.gz')
+        is_expected.not_to download_dependency_download('cuda_samples')
         is_expected.not_to create_template('/etc/profile.d/cuda.sh')
         is_expected.not_to write_node_attributes('Save cuda and cuda samples versions for InSpec tests')
       end
@@ -118,7 +116,8 @@ describe 'nvidia_cuda:setup' do
         mock_file_exists('/usr/local/cuda', false)
         mock_file_exists('/usr/local/cuda-1.2/samples', false)
         runner = runner(platform: platform, version: version, step_into: ['nvidia_cuda']) do |node|
-          node.override['cluster']['nvidia']['cuda']['version'] = cuda_version
+          node.override['cluster']['cuda'] = cuda_dependency(cuda_version)
+          node.override['cluster']['cuda_samples'] = cuda_samples_dependency
         end
         ConvergeNvidiaCuda.setup(runner)
       end
@@ -134,10 +133,6 @@ describe 'nvidia_cuda:setup' do
         expect(node['cluster']['nvidia']['cuda_samples_version']).to eq('1.2')
       end
 
-      it 'leaves the canonical cuda version attribute untouched (full version)' do
-        expect(node['cluster']['nvidia']['cuda']['version']).to eq(cuda_version)
-      end
-
       it 'renders the cuda.sh profile with the cuda path' do
         is_expected.to create_template('/etc/profile.d/cuda.sh').with(
           source: 'nvidia/cuda.sh.erb',
@@ -147,7 +142,9 @@ describe 'nvidia_cuda:setup' do
       end
 
       it 'downloads and unpacks the cuda samples' do
-        is_expected.to create_remote_file('/tmp/cuda-sample.tar.gz')
+        is_expected.to download_dependency_download('cuda_samples').with(
+          destination: '/tmp/cuda-sample.tar.gz'
+        )
         is_expected.to run_bash('cuda.sample install').with(
           creates: '/usr/local/cuda-1.2/samples'
         )

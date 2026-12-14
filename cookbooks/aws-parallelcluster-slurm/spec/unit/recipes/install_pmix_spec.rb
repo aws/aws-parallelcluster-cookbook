@@ -20,27 +20,26 @@ describe 'aws-parallelcluster-slurm::install_pmix' do
       cached(:cluster_sources_dir) { '/fake/sources/dir' }
       cached(:pmix_version) { 'fake_pmix_version' }
       cached(:pmix_sha256) { 'fake_pmix_sha256' }
-      cached(:default_base_url) { "#{cluster_artifacts_s3_url}/dependencies/pmix" }
 
       {
-        'default S3 base_url' => nil,
-        'base_url overridden via ExtraChefAttributes' => 'https://fake-public-pmix-url',
-      }.each do |scenario, override_url|
+        'the dependencies.yaml entry is used' => nil,
+      }.each do |scenario, _override_url|
         context "when #{scenario}" do
-          cached(:expected_base_url) { override_url || default_base_url }
           cached(:chef_run) do
             runner(platform: platform, version: version) do |node|
               node.override['cluster']['artifacts_s3_url'] = cluster_artifacts_s3_url
               node.override['cluster']['sources_dir'] = cluster_sources_dir
-              node.override['cluster']['pmix']['version'] = pmix_version
-              node.override['cluster']['pmix']['sha256'] = pmix_sha256
-              node.override['cluster']['pmix']['base_url'] = override_url if override_url
+              node.override['cluster']['pmix'] = {
+                'version' => pmix_version,
+                'files' => [{ 'vendor_url' => "https://github.com/openpmix/openpmix/releases/download/v#{pmix_version}/pmix-#{pmix_version}.tar.gz",
+                              'pcluster_s3_path' => "dependencies/pmix/pmix-#{pmix_version}.tar.gz", 'sha256' => pmix_sha256 }],
+              }
             end.converge(described_recipe)
           end
 
-          it 'downloads PMIx tarball from the expected URL' do
-            is_expected.to create_if_missing_remote_file("#{cluster_sources_dir}/pmix-#{pmix_version}.tar.gz").with(
-              source: "#{expected_base_url}/pmix-#{pmix_version}.tar.gz"
+          it 'downloads PMIx tarball from dependencies.yaml' do
+            is_expected.to download_dependency_download('pmix').with(
+              destination: "#{cluster_sources_dir}/pmix-#{pmix_version}.tar.gz"
             )
           end
 

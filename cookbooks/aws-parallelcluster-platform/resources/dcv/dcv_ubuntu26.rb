@@ -21,14 +21,6 @@ use 'partial/_ubuntu_common'
 
 # Ubuntu 26.04 only supports Wayland. With Wayland, DCV supports virtual sessions only
 # and does not ship xdcv and dcv-gl.
-def dcv_sha256sum
-  if arm_instance?
-    '589431ebd3818ec7b14a8c61e6cf18caf1fe4af34fa60993f6f80059d082be17'
-  else
-    '92765147dc09f1b2a6c08c7d35fc81f7cad810dcd43d0a5fb6c8cc244094afde'
-  end
-end
-
 def dcv_package_files
   %W(#{dcv_server} #{dcv_web_viewer})
 end

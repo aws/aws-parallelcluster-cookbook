@@ -4,13 +4,16 @@ require 'spec_helper'
 source_dir = '/opt/parallelcluster/sources'
 efa_version = '1.51.0'
 efa_checksum = '83993044fa4df3dc2f8b5c2f7051d61b9689441be023a2c92ea51d3f53f2465c'
+efa_dependency = {
+  'version' => efa_version,
+  'files' => [{ 'vendor_url' => "https://efa-installer.amazonaws.com/aws-efa-installer-#{efa_version}.tar.gz", 'download_url' => "https://efa-installer.amazonaws.com/aws-efa-installer-#{efa_version}.tar.gz", 'sha256' => efa_checksum }],
+}
 
 class ConvergeEfa
-  def self.setup(chef_run, efa_version: nil, efa_checksum: nil)
+  def self.setup(chef_run, efa_version: nil)
     chef_run.converge_dsl('aws-parallelcluster-environment') do
       efa 'setup' do
-        efa_version efa_version
-        efa_checksum efa_checksum
+        efa_version efa_version if efa_version
         action :setup
       end
     end
@@ -27,24 +30,20 @@ class ConvergeEfa
 end
 
 describe 'efa:property' do
-  cached(:old_efa_version) { 'old_efa_version' }
-  cached(:old_efa_checksum) { 'old_efa_checksum' }
   cached(:chef_run) do
     ChefSpec::SoloRunner.new(step_into: ['efa']) do |node|
-      node.override['cluster']['efa']['version'] = old_efa_version
-      node.override['cluster']['efa']['sha256'] = old_efa_checksum
+      node.override['cluster']['efa'] = efa_dependency
     end
   end
 
-  context 'when efa version and checksum property is overriden' do
+  context 'when efa version property is not set' do
     cached(:resource) do
-      ConvergeEfa.setup(chef_run, efa_version: old_efa_version, efa_checksum: old_efa_checksum)
+      ConvergeEfa.setup(chef_run)
       chef_run.find_resource('efa', 'setup')
     end
 
-    it 'takes the value from efa property' do
-      expect(resource.efa_version).to eq(old_efa_version)
-      expect(resource.efa_checksum).to eq(old_efa_checksum)
+    it 'takes the version from dependencies.yaml' do
+      expect(resource.efa_version).to eq(efa_version)
     end
   end
 end
@@ -62,8 +61,7 @@ describe 'efa:setup' do
       let(:chef_run) do
         runner(platform: platform, version: version, step_into: ['efa']) do |node|
           if platform == 'redhat'; node.automatic['platform_version'] = "8.7" end
-          node.override['cluster']['efa']['version'] = efa_version
-          node.override['cluster']['efa']['sha256'] = efa_checksum
+          node.override['cluster']['efa'] = efa_dependency
           node.override['cluster']['sources_dir'] = source_dir
         end
       end
@@ -100,7 +98,7 @@ describe 'efa:setup' do
             is_expected.to update_package_repos('update package repos')
             is_expected.to install_robust_package('install efa prerequisites')
               .with(packages: prerequisites)
-            is_expected.to create_if_missing_remote_file("#{source_dir}/aws-efa-installer.tar.gz")
+            is_expected.to download_dependency_download('efa').with(destination: "#{source_dir}/aws-efa-installer.tar.gz")
             is_expected.not_to run_bash('install efa')
           end
         end
@@ -127,12 +125,8 @@ describe 'efa:setup' do
             is_expected.to update_package_repos('update package repos')
             is_expected.to install_robust_package('install efa prerequisites')
               .with(packages: prerequisites)
-            is_expected.to create_if_missing_remote_file("#{source_dir}/aws-efa-installer.tar.gz")
-              .with(source: "https://efa-installer.amazonaws.com/aws-efa-installer-#{efa_version}.tar.gz")
-              .with(mode: '0644')
-              .with(retries: 3)
-              .with(retry_delay: 5)
-              .with(checksum: efa_checksum)
+            is_expected.to download_dependency_download('efa')
+              .with(destination: "#{source_dir}/aws-efa-installer.tar.gz")
 
             is_expected.to run_bash('install efa')
               .with(code: %(      set -e
@@ -224,5 +218,28 @@ describe 'efa:configure' do
         pending "Implement for #{platform}"
       end
     end
+  end
+end
+
+describe 'efa:setup in an isolated region' do
+  cached(:chef_run) do
+    allow_any_instance_of(Object).to receive(:aws_region).and_return('us-iso-east-1')
+    runner = runner(platform: 'amazon', version: '2023', step_into: ['efa']) do |node|
+      node.override['cluster']['efa'] = efa_dependency
+      node.override['cluster']['sources_dir'] = source_dir
+    end
+    stubs_for_provider('efa') do |resource|
+      allow(resource).to receive(:efa_installed?).and_return(false)
+    end
+    ConvergeEfa.setup(runner)
+  end
+
+  it 'downloads the regional copy of the dependencies.yaml installer' do
+    is_expected.to download_dependency_download('efa').with(
+      destination: "#{source_dir}/aws-efa-installer.tar.gz",
+      file_record: hash_including(
+        'download_url' => "https://aws-efa-installer.s3.us-iso-east-1.test_aws_domain/aws-efa-installer-#{efa_version}.tar.gz"
+      )
+    )
   end
 end

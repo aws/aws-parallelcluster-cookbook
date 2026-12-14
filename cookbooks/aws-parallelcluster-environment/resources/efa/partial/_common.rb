@@ -17,8 +17,7 @@
 # EFA setup: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa-start.html
 #
 
-property :efa_version, String, default: node['cluster']['efa']['version']
-property :efa_checksum, String, default: node['cluster']['efa']['sha256']
+property :efa_version, String, default: lazy { dependency_version('efa') }
 
 action :setup do
   if efa_installed? && !::File.exist?(efa_tarball)
@@ -54,18 +53,14 @@ end
 
 action :download_and_install do
   # Get EFA Installer
-  region = aws_region
-  efa_installer_url = "https://efa-installer.amazonaws.com/aws-efa-installer-#{new_resource.efa_version}.tar.gz"
-  if region.start_with?("us-iso")
-    efa_installer_url = "https://aws-efa-installer.s3.#{aws_region}.#{aws_domain}/aws-efa-installer-#{new_resource.efa_version}.tar.gz"
+  # From dependencies.yaml (the EFA installer host); isolated regions use their regional copy of the same file.
+  efa_file = dependency_file('efa')
+  if aws_region.start_with?("us-iso")
+    efa_file = efa_file.merge('download_url' => "https://aws-efa-installer.s3.#{aws_region}.#{aws_domain}/#{dependency_file_name('efa')}")
   end
-  remote_file efa_tarball do
-    source efa_installer_url
-    mode '0644'
-    retries 3
-    retry_delay 5
-    checksum new_resource.efa_checksum
-    action :create_if_missing
+  dependency_download 'efa' do
+    file_record efa_file
+    destination efa_tarball
   end
 
   installer_options = "-y"

@@ -19,15 +19,12 @@ end
 use 'partial/_arm_pl_common.rb'
 
 action_class do
-  def armpl_platform
-    "Ubuntu-#{node['platform_version']}"
+  # The GCC dependency ArmPL is built with on this OS.
+  def gcc_dependency
+    'gcc11'
   end
 
   def modulefile_dir
     "/usr/share/modules/modulefiles"
-  end
-
-  def gcc_major_minor_version
-    '11.3'
   end
 end

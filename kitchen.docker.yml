@@ -2,7 +2,7 @@
 driver:
   name: dokken
   pull_platform_image: false # Use the local images, prevent pull of docker images from Docker Hub,
-  chef_version: 19.4.46
+  chef_version: <%= YAML.load_file(File.join(File.dirname(File.expand_path(ENV['KITCHEN_YAML'] || 'kitchen.yml')), 'cookbooks/aws-parallelcluster-shared/files/dependencies.yaml'))['dependencies']['cinc']['version'] %>
   chef_image: cincproject/cinc
 
 provisioner:

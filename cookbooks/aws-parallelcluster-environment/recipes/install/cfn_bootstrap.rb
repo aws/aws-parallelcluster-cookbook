@@ -33,54 +33,45 @@ activate_virtual_env virtualenv_name do
   not_if { ::File.exist?("#{virtualenv_path}/bin/activate") }
 end
 
-dependency_package_name = "pypi-cfn-dependencies-#{node['cluster']['python-major-minor-version']}-#{node['kernel']['machine']}"
-dependency_folder_name = dependency_package_name
-
-# Install dependencies from S3 pre-built packages (production mode)
-# When install_python_from_internet is true, dependencies are installed from PyPI instead
-unless node['cluster']['install_python_from_internet']
-  remote_file "#{node['cluster']['base_dir']}/cfn-dependencies.tgz" do
-    source "#{node['cluster']['artifacts_s3_url']}/dependencies/PyPi/#{node['kernel']['machine']}/#{dependency_package_name}.tgz"
-    mode '0644'
-    retries 3
-    retry_delay 5
-    action :create_if_missing
-  end
-
-  bash 'pip install cfn dependencies from S3' do
-    user 'root'
-    group 'root'
-    cwd "#{node['cluster']['base_dir']}"
-    code <<-REQ
-      set -e
-      tar xzf cfn-dependencies.tgz
-      cd #{dependency_folder_name}
-      #{virtualenv_path}/bin/pip install * -f ./ --no-index
-    REQ
-  end
+# Wheel bundle built from the hash-locked requirements in dependencies.yaml (pypi_cfn).
+dependency_download 'pypi_cfn' do
+  destination "#{node['cluster']['base_dir']}/cfn-dependencies.tgz"
 end
 
-cfnbootstrap_version = node['cluster']['cfn_bootstrap']['version']
-cfnbootstrap_package = "aws-cfn-bootstrap-py3-#{cfnbootstrap_version}.tar.gz"
+bash 'pip install cfn dependencies from S3' do
+  user 'root'
+  group 'root'
+  cwd "#{node['cluster']['base_dir']}"
+  code <<-REQ
+    set -e
+    mkdir -p cfn-dependencies
+    tar xzf cfn-dependencies.tgz -C cfn-dependencies --strip-components 1
+    cd cfn-dependencies
+    #{virtualenv_path}/bin/pip install * -f ./ --no-index
+  REQ
+end
 
+# From dependencies.yaml (the cloudformation-examples bucket); China and isolated regions use their copy of the same file.
+cfnbootstrap_package = dependency_file_name('cfn_bootstrap')
 region = node['cluster']['region']
-bucket = "s3.amazonaws.com"
+regional_bucket = if region.start_with?('cn-')
+                    's3.cn-north-1.amazonaws.com.cn/cn-north-1-aws-parallelcluster'
+                  elsif region.start_with?("us-iso")
+                    "s3.#{aws_region}.#{aws_domain}"
+                  end
 
-if region.start_with?('cn-')
-  bucket = 's3.cn-north-1.amazonaws.com.cn/cn-north-1-aws-parallelcluster'
-elsif region.start_with?("us-iso")
-  bucket = "s3.#{aws_region}.#{aws_domain}"
+cfnbootstrap_file = dependency_file('cfn_bootstrap')
+if regional_bucket
+  cfnbootstrap_file = cfnbootstrap_file.merge('download_url' => "https://#{regional_bucket}/cloudformation-examples/#{cfnbootstrap_package}")
 end
 
-remote_file "#{node['cluster']['exec_tmp_dir']}/#{cfnbootstrap_package}" do
-  source "https://#{bucket}/cloudformation-examples/#{cfnbootstrap_package}"
-  retries 3
-  retry_delay 5
+dependency_download 'cfn_bootstrap' do
+  file_record cfnbootstrap_file
+  destination "#{node['cluster']['exec_tmp_dir']}/#{cfnbootstrap_package}"
 end
 
-# Use --no-build-isolation when installing from S3 pre-built deps, omit when installing from internet
-pip_install_flags = node['cluster']['install_python_from_internet'] ? "" : "--no-build-isolation"
-command = "#{virtualenv_path}/bin/pip install #{cfnbootstrap_package} #{pip_install_flags}".strip
+# The dependencies come from the pre-built bundle, so no build isolation is needed.
+command = "#{virtualenv_path}/bin/pip install #{cfnbootstrap_package} --no-build-isolation"
 
 bash "Install CloudFormation helpers from #{cfnbootstrap_package}" do
   user 'root'

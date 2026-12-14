@@ -132,29 +132,9 @@ describe 'gdrcopy:gdrcopy_version' do
         chef_run.find_resource('gdrcopy', 'setup')
       end
 
-      it 'returns the expected gdrcopy version from node attributes' do
-        expected_gdrcopy_version = chef_run.node['cluster']['nvidia']['gdrcopy']['version']
+      it 'returns the expected gdrcopy version from dependencies.yaml' do
+        expected_gdrcopy_version = chef_run.node['cluster']['gdrcopy']['version']
         expect(resource.gdrcopy_version).to eq(expected_gdrcopy_version)
-      end
-    end
-  end
-end
-
-describe 'gdrcopy:gdrcopy_checksum' do
-  for_all_oses do |platform, version|
-    context "on #{platform}#{version}" do
-      cached(:chef_run) do
-        allow_any_instance_of(Object).to receive(:nvidia_enabled?).and_return(false)
-        runner = runner(platform: platform, version: version, step_into: ['gdrcopy'])
-        ConvergeGdrcopy.setup(runner)
-      end
-      cached(:resource) do
-        chef_run.find_resource('gdrcopy', 'setup')
-      end
-
-      it 'returns the expected gdrcopy checksum from node attributes' do
-        expected_gdrcopy_checksum = chef_run.node['cluster']['nvidia']['gdrcopy']['sha256']
-        expect(resource.gdrcopy_checksum).to eq(expected_gdrcopy_checksum)
       end
     end
   end
@@ -225,10 +205,8 @@ describe 'gdrcopy:setup' do
         ConvergeGdrcopy.setup(runner)
       end
       cached(:node) { chef_run.node }
-      cached(:gdrcopy_version) { node['cluster']['nvidia']['gdrcopy']['version'] }
-      cached(:gdrcopy_checksum) { node['cluster']['nvidia']['gdrcopy']['sha256'] }
+      cached(:gdrcopy_version) { node['cluster']['gdrcopy']['version'] }
       cached(:gdrcopy_tarball) { "#{sources_dir}/gdrcopy-#{gdrcopy_version}.tar.gz" }
-      cached(:gdrcopy_url) { node['cluster']['nvidia']['gdrcopy']['base_url'] }
       cached(:gdrcopy_dependencies) do
         case platform
         when 'ubuntu'
@@ -255,13 +233,7 @@ describe 'gdrcopy:setup' do
       end
 
       it 'downloads gdrcopy tarball' do
-        is_expected.to create_if_missing_remote_file(gdrcopy_tarball).with(
-          source: gdrcopy_url,
-          mode: '0644',
-          retries: 3,
-          retry_delay: 5,
-          checksum: gdrcopy_checksum
-        )
+        is_expected.to download_dependency_download('gdrcopy').with(destination: gdrcopy_tarball)
       end
 
       it 'builds dependencies' do

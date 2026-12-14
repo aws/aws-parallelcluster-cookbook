@@ -19,29 +19,16 @@ action :install_package do
     packages prerequisites
   end
 
+  enroot_packages = download_enroot_packages.join(' ')
+
   bash "Install enroot" do
     user 'root'
     cwd node['cluster']['sources_dir']
     code <<-ENROOT_INSTALL
       set -e
-      yum install -y #{enroot_url}
-      yum install -y #{enroot_caps_url}
+      yum install -y #{enroot_packages}
     ENROOT_INSTALL
     retries 3
     retry_delay 5
   end
-end
-
-def enroot_url
-  "#{node['cluster']['enroot']['base_url']}/enroot-#{package_version}-1.el8.#{arch_suffix}.rpm"
-end
-
-def enroot_caps_url
-  base_url = node['cluster']['enroot']['caps_base_url']
-  caps_name = default_artifacts_url?(base_url) ? 'enroot-caps' : 'enroot+caps'
-  "#{base_url}/#{caps_name}-#{package_version}-1.el8.#{arch_suffix}.rpm"
-end
-
-def arch_suffix
-  arm_instance? ? 'aarch64' : 'x86_64'
 end

@@ -18,19 +18,14 @@
 return unless nvidia_enabled? || nvidia_installed?
 return if pyxis_installed?
 
-pyxis_version = node['cluster']['pyxis']['version']
-pyxis_url = "#{node['cluster']['pyxis']['base_url']}/v#{pyxis_version}.tar.gz"
+pyxis_version = dependency_version('pyxis')
 pyxis_tarball = "#{node['cluster']['sources_dir']}/pyxis-#{pyxis_version}.tar.gz"
 
 spank_examples_dir = "#{node['cluster']['examples_dir']}/spank"
 pyxis_examples_dir = "#{node['cluster']['examples_dir']}/pyxis"
 
-remote_file pyxis_tarball do
-  source pyxis_url
-  mode '0644'
-  retries 3
-  retry_delay 5
-  action :create_if_missing
+dependency_download 'pyxis' do
+  destination pyxis_tarball
 end
 
 bash "Install pyxis" do

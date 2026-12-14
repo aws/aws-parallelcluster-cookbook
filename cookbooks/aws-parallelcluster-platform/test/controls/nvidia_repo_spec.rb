@@ -9,8 +9,8 @@
 # This file is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, express or implied.
 # See the License for the specific language governing permissions and limitations under the License.
 
-driver_version = node['cluster']['nvidia']['driver_version']
-cuda_version_dashed = node['cluster']['nvidia']['cuda']['version'].split('.')[0, 2].join('-')
+driver_version = node['cluster']['nvidia_driver']['version']
+cuda_version_dashed = node['cluster']['cuda']['version'].split('.')[0, 2].join('-')
 local_repo_platform =
   if os_properties.alinux?
     'amzn2023'

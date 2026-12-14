@@ -364,3 +364,23 @@ def test_versions_details_without_nvidia_and_unrecorded_versions(monkeypatch):
         },
         {"name": "EFA", "status": "NOT_CHECKED"},
     ]
+
+
+def test_critical_software_reads_dependencies_yaml_versions(monkeypatch):
+    """Cookbooks 3.17.0+ record the expected versions in the dependencies.yaml entries (cluster.<dependency>)."""
+    attributes = {
+        "cluster": {
+            "nvidia": {"enabled": "yes"},
+            "slurm": {"version": "25-11-8-1"},
+            "efa": {"version": "1.49.0"},
+            "nvidia_driver": {"version": "595.71.05"},
+            "cuda": {"version": "13.2.2"},
+            "gdrcopy": {"version": "2.6"},
+        }
+    }
+    _patch(monkeypatch, attributes=attributes)
+
+    result = CriticalSoftwareVersions().run(sample_context())
+
+    assert result.status is Status.PASSED, result.errors
+    assert not [info for info in result.infos or [] if "do not record its version" in info.message]

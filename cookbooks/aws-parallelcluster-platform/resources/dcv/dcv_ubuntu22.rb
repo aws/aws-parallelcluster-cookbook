@@ -18,11 +18,3 @@ end
 
 use 'partial/_dcv_common'
 use 'partial/_ubuntu_common'
-
-def dcv_sha256sum
-  if arm_instance?
-    '91d089e803b64def80c634eb19fe9d54daa3280cfaa7757ca1cb520d468da680'
-  else
-    '5eff9d47a964e8cd412572ba486f3f38321a1e23943ed0817f5303b285cce00e'
-  end
-end

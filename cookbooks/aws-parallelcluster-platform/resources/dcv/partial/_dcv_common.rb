@@ -181,14 +181,8 @@ action :setup do
 
     # Extract DCV packages
     unless ::File.exist?(dcv_tarball)
-      remote_file dcv_tarball do
-        source dcv_url
-        # The hardcoded per-arch/os sha only matches the default S3 mirror; skip
-        # verification when base_url is overridden using ExtraChefAttributes.
-        checksum dcv_sha256sum if default_artifacts_url?(node['cluster']['dcv']['base_url'])
-        mode '0644'
-        retries 3
-        retry_delay 5
+      dependency_download 'dcv' do
+        destination dcv_tarball
       end
 
       bash 'extract dcv packages' do
@@ -325,12 +319,22 @@ def dcv_package_files
   %W(#{dcv_server} #{xdcv} #{dcv_web_viewer})
 end
 
-def dcv_url
-  "#{node['cluster']['dcv']['base_url']}/#{dcv_package}.tgz"
+def dcv_tarball
+  "#{node['cluster']['sources_dir']}/#{dependency_file_name('dcv')}"
 end
 
-def dcv_tarball
-  "#{node['cluster']['sources_dir']}/dcv-#{node['cluster']['dcv']['version']}.tgz"
+# Directory the DCV tarball extracts to, e.g. nice-dcv-2026.0-25174-el9-x86_64
+def dcv_package
+  dependency_file_name('dcv').sub(/\.tgz$/, '')
+end
+
+# A package of the extracted DCV tarball, e.g. nice-dcv-server-2026.0.25174-1.el9.x86_64.rpm. The tarball holds one
+# build of each package, so the name is found by its prefix (followed by - or _ and the version, which keeps
+# nice-dcv-gl from matching nice-dcv-gltest).
+def dcv_package_file(prefix)
+  matches = ::Dir.glob("#{node['cluster']['sources_dir']}/#{dcv_package}/#{prefix}[-_][0-9]*").map { |f| ::File.basename(f) }
+  raise "No #{prefix} package in #{dcv_package}" if matches.empty?
+  matches.first
 end
 
 def dcvauth_virtualenv

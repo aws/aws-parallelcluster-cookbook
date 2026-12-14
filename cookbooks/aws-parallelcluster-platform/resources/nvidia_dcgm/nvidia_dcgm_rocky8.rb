@@ -22,7 +22,3 @@ use 'partial/_nvidia_dcgm_rhel.rb'
 def _nvidia_dcgm_enabled
   _nvidia_enabled
 end
-
-def platform
-  "rhel#{node['platform_version'].to_i}"
-end

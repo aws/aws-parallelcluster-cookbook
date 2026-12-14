@@ -14,17 +14,26 @@ class ConvergeInstallPyenv
   end
 end
 
+def python_dependency(version)
+  {
+    'version' => version,
+    'files' => [
+      { 'vendor_url' => "https://www.python.org/ftp/python/#{version}/Python-#{version}.tgz",
+        'pcluster_s3_path' => "dependencies/python/Python-#{version}.tgz", 'sha256' => 'abc' },
+    ],
+  }
+end
+
 describe 'install_pyenv:run' do
   for_all_oses do |platform, version|
     context "on #{platform}#{version}" do
-      context "when python version and pyenv root are not set but are overridden through node attributes" do
-        cached(:python_version) { 'overridden_python_version' }
+      context "when python version and pyenv root are not set" do
+        cached(:python_version) { '3.14.10' }
         cached(:system_pyenv_root) { 'overridden_pyenv_root' }
         cached(:chef_run) do
           runner = runner(platform: platform, version: version, step_into: ['install_pyenv']) do |node|
             node.override['cluster']['system_pyenv_root'] = system_pyenv_root
-            node.override['cluster']['python-version'] = python_version
-            node.override['cluster']['artifacts_s3_url'] = "https://bucket.s3.#{aws_domain}/archives"
+            node.override['cluster']['python'] = python_dependency(python_version)
           end
           ConvergeInstallPyenv.run(runner)
         end
@@ -38,12 +47,9 @@ describe 'install_pyenv:run' do
           is_expected.to create_directory(system_pyenv_root).with_recursive(true)
         end
 
-        it 'downloads python tarball' do
-          is_expected.to create_if_missing_remote_file("#{node['cluster']['system_pyenv_root']}/Python-#{python_version}.tgz").with(
-            source: "#{node['cluster']['artifacts_s3_url']}/dependencies/python/Python-#{python_version}.tgz",
-            mode: '0644',
-            retries: 3,
-            retry_delay: 5
+        it 'downloads the dependencies.yaml python tarball' do
+          is_expected.to download_dependency_download('python').with(
+            destination: "#{system_pyenv_root}/Python-#{python_version}.tgz"
           )
         end
 
@@ -57,50 +63,13 @@ describe 'install_pyenv:run' do
         end
       end
 
-      context "when install_python_from_internet is enabled" do
-        cached(:python_version) { 'overridden_python_version' }
-        cached(:system_pyenv_root) { 'overridden_pyenv_root' }
-
-        def converge_with_region(platform, version, region, system_pyenv_root, python_version)
-          allow_any_instance_of(Object).to receive(:aws_region).and_return(region)
-          test_runner = runner(platform: platform, version: version, step_into: ['install_pyenv']) do |node|
-            node.override['cluster']['system_pyenv_root'] = system_pyenv_root
-            node.override['cluster']['python-version'] = python_version
-            node.override['cluster']['install_python_from_internet'] = true
-            node.override['cluster']['artifacts_s3_url'] = "https://bucket.s3.#{aws_domain}/archives"
-          end
-          ConvergeInstallPyenv.run(test_runner)
-          test_runner
-        end
-
-        context "in a non-isolated region" do
-          cached(:chef_run) { converge_with_region(platform, version, "us-east-1", system_pyenv_root, python_version) }
-
-          it 'downloads python tarball from python.org instead of S3' do
-            is_expected.to create_if_missing_remote_file("#{system_pyenv_root}/Python-#{python_version}.tgz").with(
-              source: "https://www.python.org/ftp/python/#{python_version}/Python-#{python_version}.tgz"
-            )
-          end
-        end
-
-        context "in an isolated region (us-iso)" do
-          cached(:chef_run) { converge_with_region(platform, version, "us-iso-east-1", system_pyenv_root, python_version) }
-
-          it 'still uses S3 (python.org is not reachable from isolated regions)' do
-            is_expected.to create_if_missing_remote_file("#{system_pyenv_root}/Python-#{python_version}.tgz").with(
-              source: "#{chef_run.node['cluster']['artifacts_s3_url']}/dependencies/python/Python-#{python_version}.tgz"
-            )
-          end
-        end
-      end
-
       context "when python version and pyenv root are set" do
-        cached(:python_version) { 'python_version_parameter' }
+        cached(:python_version) { '3.14.10' }
         cached(:system_pyenv_root) { 'pyenv_root_parameter' }
         cached(:chef_run) do
           runner = runner(platform: platform, version: version, step_into: 'install_pyenv') do |node|
             node.override['cluster']['system_pyenv_root'] = 'default_system_pyenv_root'
-            node.override['cluster']['python-version'] = 'default_python_version'
+            node.override['cluster']['python'] = python_dependency(python_version)
           end
           ConvergeInstallPyenv.run(runner, python_version: python_version, pyenv_root: system_pyenv_root)
         end
@@ -111,11 +80,8 @@ describe 'install_pyenv:run' do
         end
 
         it 'downloads python tarball' do
-          is_expected.to create_if_missing_remote_file("#{system_pyenv_root}/Python-#{python_version}.tgz").with(
-            source: "https://www.python.org/ftp/python/#{python_version}/Python-#{python_version}.tgz",
-            mode: '0644',
-            retries: 3,
-            retry_delay: 5
+          is_expected.to download_dependency_download('python').with(
+            destination: "#{system_pyenv_root}/Python-#{python_version}.tgz"
           )
         end
 
@@ -125,6 +91,19 @@ describe 'install_pyenv:run' do
             group: 'root',
             cwd: "#{system_pyenv_root}"
           )
+        end
+      end
+
+      context "when the python version differs from dependencies.yaml" do
+        cached(:chef_run) do
+          runner(platform: platform, version: version, step_into: ['install_pyenv']) do |node|
+            node.override['cluster']['python'] = python_dependency('3.14.10')
+          end
+        end
+
+        it 'raises exception' do
+          expect { ConvergeInstallPyenv.run(chef_run, python_version: '3.12.1') }
+            .to raise_error(RuntimeError, /Python 3.12.1 is not the dependencies.yaml version 3.14.10/)
         end
       end
 
@@ -142,23 +121,17 @@ describe 'install_pyenv:run' do
         context "and user is set" do
           cached(:user) { "the_user" }
           cached(:pyenv_root) { "pyenv_root" }
-          cached(:python_version) { 'python_version' }
+          cached(:python_version) { '3.14.10' }
           cached(:chef_run) do
             runner = runner(platform: platform, version: version, step_into: ['install_pyenv']) do |node|
-              node.override['cluster']['python-version'] = python_version
-              node.override['cluster']['artifacts_s3_url'] = "https://bucket.s3.#{aws_domain}/archives"
+              node.override['cluster']['python'] = python_dependency(python_version)
             end
-            # ConvergeInstallPyenv.run(runner)
-            # runner = runner(platform: platform, version: version, step_into: ['install_pyenv'])
             ConvergeInstallPyenv.run(runner, user_only: true, user: user, python_version: python_version, pyenv_root: pyenv_root)
           end
 
           it 'downloads python tarball' do
-            is_expected.to create_if_missing_remote_file("#{pyenv_root}/Python-#{python_version}.tgz").with(
-              source: "https://www.python.org/ftp/python/#{python_version}/Python-#{python_version}.tgz",
-              mode: '0644',
-              retries: 3,
-              retry_delay: 5
+            is_expected.to download_dependency_download('python').with(
+              destination: "#{pyenv_root}/Python-#{python_version}.tgz"
             )
           end
 

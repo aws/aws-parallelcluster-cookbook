@@ -18,7 +18,3 @@ end
 
 use 'partial/_nvidia_repo_common.rb'
 use 'partial/_nvidia_repo_debian.rb'
-
-def local_repo_platform
-  "ubuntu#{node['platform_version'].delete('.')}"
-end

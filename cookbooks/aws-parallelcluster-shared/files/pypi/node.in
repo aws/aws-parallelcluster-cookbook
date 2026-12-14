@@ -1,0 +1,4 @@
+# aws-parallelcluster-node virtualenv dependencies (aws-parallelcluster-computefleet). Lock: node.lock
+boto3
+retrying
+setuptools

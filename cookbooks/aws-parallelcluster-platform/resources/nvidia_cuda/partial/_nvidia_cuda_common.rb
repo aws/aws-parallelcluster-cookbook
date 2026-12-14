@@ -15,10 +15,8 @@
 unified_mode true
 default_action :setup
 
-# Full CUDA toolkit version, e.g. '13.0.2'. The default is lazy so the
-# attribute is read at converge time, honoring any override applied after the
-# resource class is compiled (e.g. in tests).
-property :cuda_version, String, default: lazy { node['cluster']['nvidia']['cuda']['version'] }
+# Full CUDA toolkit version, e.g. '13.0.2', from dependencies.yaml.
+property :cuda_version, String, default: lazy { dependency_version('cuda') }
 
 action :setup do
   return unless nvidia_enabled?
@@ -55,11 +53,8 @@ action :setup do
   end
 
   # Download and unpack the CUDA samples.
-  remote_file cuda_samples_archive do
-    source cuda_samples_url
-    mode '0644'
-    retries 3
-    retry_delay 5
+  dependency_download 'cuda_samples' do
+    destination cuda_samples_archive
     not_if { ::File.exist?(cuda_samples_dir) }
   end
 
@@ -114,10 +109,6 @@ end
 # Base directory under which all CUDA software is installed
 def cuda_installation_base_dir
   '/usr/local'
-end
-
-def cuda_samples_url
-  "#{node['cluster']['nvidia']['cuda']['samples_base_url']}/v#{cuda_major_minor}.tar.gz"
 end
 
 def cuda_samples_archive

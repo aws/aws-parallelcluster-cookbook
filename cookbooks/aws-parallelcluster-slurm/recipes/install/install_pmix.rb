@@ -16,18 +16,11 @@
 # limitations under the License.
 
 # PMIx software
-pmix_version = node['cluster']['pmix']['version']
-pmix_url = "#{node['cluster']['pmix']['base_url']}/pmix-#{pmix_version}.tar.gz"
-pmix_sha256 = node['cluster']['pmix']['sha256']
+pmix_version = dependency_version('pmix')
 pmix_tarball = "#{node['cluster']['sources_dir']}/pmix-#{pmix_version}.tar.gz"
 
-remote_file pmix_tarball do
-  source pmix_url
-  mode '0644'
-  retries 3
-  retry_delay 5
-  checksum pmix_sha256
-  action :create_if_missing
+dependency_download 'pmix' do
+  destination pmix_tarball
 end
 
 bash 'Install PMIx' do
