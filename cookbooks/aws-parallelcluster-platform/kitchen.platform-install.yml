@@ -61,6 +61,14 @@ suites:
         is_official_ami_build: true
     driver:
       instance_type: t3.medium
+  - name: grub_cmdline
+    run_list:
+      - recipe[aws-parallelcluster-tests::test_resource]
+    verifier:
+      controls:
+        - /tag:pre_install_grub_cmdline/
+    attributes:
+      resource: 'grub_cmdline {"arguments": ["rd.driver.blacklist=nouveau", "nouveau.modeset=0"]}'
   - name: install_packages
     run_list:
       - recipe[aws-parallelcluster-tests::setup]
@@ -72,6 +80,14 @@ suites:
       dependencies:
         - resource:package_repos
       resource: install_packages
+  - name: install_packages_build_image_prerequisites
+    run_list:
+      - recipe[aws-parallelcluster-tests::test_resource]
+    verifier:
+      controls:
+        - /tag:pre_install_build_image_prerequisites/
+    attributes:
+      resource: install_packages:install_build_image_prerequisites
   - name: intel_hpc
     run_list:
       - recipe[aws-parallelcluster-tests::setup]
@@ -81,6 +97,15 @@ suites:
         - /tag:install_intel_hpc/
     attributes:
       resource: intel_hpc
+  - name: build_image_kernel
+    # doesn't work on Docker: it installs the packages of the running kernel
+    run_list:
+      - recipe[aws-parallelcluster-tests::test_resource]
+    verifier:
+      controls:
+        - /tag:pre_install_build_image_kernel/
+    attributes:
+      resource: build_image_kernel
   - name: nvidia_dcgm
     run_list:
       - recipe[aws-parallelcluster-tests::setup]

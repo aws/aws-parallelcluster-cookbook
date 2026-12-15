@@ -102,3 +102,28 @@ describe 'cluster_readiness_check_ignore_failure?' do
     end
   end
 end
+
+describe 'package_installed?' do
+  context 'on debian' do
+    before { allow(self).to receive(:platform_family?).with('debian').and_return(true) }
+
+    { 'install ok installed' => true, 'deinstall ok config-files' => false, '' => false }.each do |status, installed|
+      it "returns #{installed} when dpkg-query reports '#{status}'" do
+        allow(self).to receive(:shell_out).with('dpkg-query', '-W', '--showformat=${Status}', 'ca-certificates')
+                                          .and_return(double(stdout: status))
+        expect(package_installed?('ca-certificates')).to be installed
+      end
+    end
+  end
+
+  context 'on rhel' do
+    before { allow(self).to receive(:platform_family?).with('debian').and_return(false) }
+
+    { 0 => true, 1 => false }.each do |exitstatus, installed|
+      it "returns #{installed} when rpm -q exits #{exitstatus}" do
+        allow(self).to receive(:shell_out).with('rpm', '-q', 'ca-certificates').and_return(double(exitstatus: exitstatus))
+        expect(package_installed?('ca-certificates')).to be installed
+      end
+    end
+  end
+end

@@ -12,9 +12,30 @@
 # OR CONDITIONS OF ANY KIND, express or implied. See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Run by build-image before the ParallelCluster component installs packages: setup_proxy writes the proxy
-# env file sourced by the component's shell steps. It must not install packages.
+# Run only by build-image, before the reboot that precedes aws-parallelcluster-entrypoints::install; never by the
+# cluster bootstrap. setup_proxy goes first, so that the proxy applies to every yum/apt call and download that follows,
+# and to the component's shell steps that source the proxy env file.
 
 os_type 'Validate OS type specified by the user is the same as the OS identified by Ohai'
 
 include_recipe "aws-parallelcluster-shared::setup_proxy" if node['cluster']['install_http_proxy_address']
+
+log 'kernel version before pin' do
+  message lazy { "Kernel version is #{shell_out!('uname', '-a').stdout.strip}" }
+end
+
+# Install the packages matching the running kernel and lock the kernel, so that the reboot does not change it.
+# aws-parallelcluster-entrypoints::install removes the locks at its end.
+build_image_kernel 'pin'
+
+log 'kernel version after pin' do
+  message lazy { "Kernel version is #{shell_out!('uname', '-a').stdout.strip}" }
+end
+
+grub_cmdline 'disable nouveau' do
+  arguments %w(rd.driver.blacklist=nouveau nouveau.modeset=0)
+end
+
+install_packages 'build image prerequisites' do
+  action :install_build_image_prerequisites
+end

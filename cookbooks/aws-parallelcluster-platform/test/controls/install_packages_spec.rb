@@ -67,3 +67,15 @@ control 'tag:install_install_packages' do
     end
   end
 end
+
+control 'tag:pre_install_build_image_prerequisites_installed' do
+  title 'Check the build-image prerequisites are installed'
+  only_if { !os_properties.on_docker? }
+
+  prerequisites = os_properties.debian_family? ? %w(build-essential wget jq) : %w(gcc make wget jq)
+  prerequisites.each do |package_name|
+    describe package(package_name) do
+      it { should be_installed }
+    end
+  end
+end
