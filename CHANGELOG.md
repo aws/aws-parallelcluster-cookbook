@@ -17,7 +17,7 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   (launch templates, security groups, subnets and their routing, IAM roles and policies, custom action scripts,
   existing shared storage), warning about the ones the credentials do not allow reading.
 - Apply the permissions configured with `SharedStorage/MountDirPermissions` to the mount directory of each shared
-  storage, or leave the permissions of the file system unchanged when `SetPermissions` is `false`.
+  storage.
 
 **CHANGES**
 - Run the GPU health check only on the GPUs allocated to the job, to avoid interfering with other jobs on the node,
@@ -36,12 +36,14 @@ This file is used to list changes made in each version of the AWS ParallelCluste
 - Upgrade the Python version used by the virtual environments in the AMIs to 3.14.11 (from 3.14.10).
 - Upgrade amazon-efs-utils to version 3.4.0 (from 3.3.5), except for RHEL in us-iso regions where it stays at 3.1.3.
 - Upgrade Slurm to version 25.11.9 (from 25.11.8).
-  Slurm is now built from the SchedMD release tarball (`slurm-25.11.9.tar.bz2`) instead of the GitHub tag archive
-  (`slurm-25-11-8-1.tar.gz`). Custom AMIs built with `DevSettings/Cookbook/ExtraChefAttributes` overriding
-  `cluster.slurm.version` must set `cluster.slurm.sha256` to the checksum of `<base_url>/slurm-<x.y.z>.tar.bz2`.
-- Upgrade the Python packages of the virtual environments in the AMIs, installed from wheel bundles now pinned by version and sha256:
-  boto3 and botocore 1.44.21 (from 1.43.123), certifi 2026.11.20 (from 2026.10.23), charset-normalizer 3.5.3 (from 3.5.2),
-  click 8.5.1 (from 8.5.0), idna 3.21 (from 3.20), PyYAML 6.0.4 (from 6.0.3), docutils 0.23.1 (from 0.23).
+- Upgrade the Python packages of the virtual environments in the AMIs.
+  - boto3 and botocore: 1.44.21 (from 1.43.123)
+  - certifi: 2026.11.20 (from 2026.10.23)
+  - charset-normalizer: 3.5.3 (from 3.5.2)
+  - click: 8.5.1 (from 8.5.0)
+  - idna: 3.21 (from 3.20)
+  - PyYAML: 6.0.4 (from 6.0.3)
+  - docutils: 0.23.1 (from 0.23)
 
 **BUG FIXES**
 - Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
@@ -49,8 +51,8 @@ This file is used to list changes made in each version of the AWS ParallelCluste
 - Fix the custom action executor logging the session token and the access key id of the node credentials, as part of
   the signed requests used to download custom action scripts from S3.
 - Fix the download of the CUDA installer when the CUDA version is set to 13.4 or later.
-- Fix `pcluster build-image` in isolated subnets with `install_http_proxy_address` by configuring the proxy in a new
-  `aws-parallelcluster-entrypoints::pre_install` recipe, run before the ParallelCluster build component installs packages.
+- Fix `pcluster build-image` failure in isolated subnets with `install_http_proxy_address`, where the ParallelCluster
+  build component installed packages without the proxy.
 
 3.16.3
 ------
