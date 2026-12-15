@@ -18,3 +18,10 @@ action :lock do
     retry_delay 5
   end
 end
+
+action :unlock do
+  execute "apt-mark unhold #{new_resource.package_name}" do
+    retries 3
+    retry_delay 5
+  end
+end

@@ -14,7 +14,18 @@
 
 os_type 'Validate OS type specified by the user is the same as the OS identified by Ohai'
 
-return if node['conditions']['ami_bootstrapped']
+# build-image runs install after the reboot that follows pre_install
+log 'kernel version' do
+  message lazy { "Kernel version is #{shell_out!('uname', '-a').stdout.strip}" }
+end
+
+# build-image runs pre_install also on a bootstrapped parent image: remove its kernel pin before skipping the install
+if node['conditions']['ami_bootstrapped']
+  build_image_kernel 'unpin' do
+    action :unpin
+  end
+  return
+end
 
 include_recipe "aws-parallelcluster-shared::remount_tmp_noexec"
 
@@ -32,3 +43,8 @@ include_recipe 'aws-parallelcluster-slurm::install'
 dcv "Install DCV"
 
 node_attributes "dump node attributes"
+
+# Last, so that everything above is installed against the kernel pinned by pre_install
+build_image_kernel 'unpin' do
+  action :unpin
+end

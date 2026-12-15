@@ -39,3 +39,21 @@ action :setup do
   action_install_extras
   action_install_base_packages
 end
+
+# Run only by build-image (aws-parallelcluster-entrypoints::pre_install), before the reboot
+action :install_build_image_prerequisites do
+  prepare_build_image_prerequisites
+
+  robust_package 'build image prerequisites' do
+    packages build_image_prerequisites
+  end
+end
+
+action_class do
+  # Platform specific steps run before the installation of the build image prerequisites
+  def prepare_build_image_prerequisites; end
+
+  def build_image_prerequisites
+    %w(wget jq)
+  end
+end

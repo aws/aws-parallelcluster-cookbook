@@ -17,6 +17,7 @@ provides :install_packages, platform: 'redhat' do |node|
 end
 
 use 'partial/_install_packages_common.rb'
+use 'partial/_install_packages_redhat_based.rb'
 
 def default_packages
   # environment-modules required by EFA, Intel MPI and ARM PL

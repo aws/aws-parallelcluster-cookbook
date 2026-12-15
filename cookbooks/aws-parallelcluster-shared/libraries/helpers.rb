@@ -25,6 +25,17 @@ def is_service_installed?(service, platform_families = node['platform_family'])
 end
 
 #
+# Check if a package is installed, without installing it
+#
+def package_installed?(package_name)
+  if platform_family?('debian')
+    shell_out('dpkg-query', '-W', '--showformat=${Status}', package_name).stdout.include?('install ok installed')
+  else
+    shell_out('rpm', '-q', package_name).exitstatus.zero?
+  end
+end
+
+#
 # Check if Nvidia driver is installed
 # TODO: verify if it can be moved to platform cookbook later.
 #
