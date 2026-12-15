@@ -12,8 +12,9 @@
 # This file is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, express or implied.
 # See the License for the specific language governing permissions and limitations under the License.
 
-# Rocky moves the packages of the previous minor releases to the vault: the packages matching the running kernel
-# are installed from the enabled repositories, else from the vault repositories, else from the vault rpm.
+# Rocky 8/9 only (platform 'rocky')
+# Rocky moves the packages of the previous minor releases to the vault. As `yum install || vault || rpm`, any failure
+# of the first two attempts falls through to the next one; the build fails only if the vault rpm fails too.
 action_class do
   def vault_baseurl_pattern
     %r{^#baseurl=(https?)://dl\.rockylinux\.org/\$contentdir}
@@ -34,7 +35,7 @@ action_class do
   def install_kernel_package(kernel_package)
     package "#{kernel_package} from the enabled repositories" do
       package_name kernel_package
-      only_if { package_available?(kernel_package) }
+      ignore_failure true
     end
 
     # The vault baseurls stay enabled after the build
@@ -49,10 +50,17 @@ action_class do
     package "#{kernel_package} from the vault repositories" do
       package_name kernel_package
       flush_cache({ before: true })
-      only_if { !package_installed?(kernel_package) && package_available?(kernel_package) }
+      ignore_failure true
+      not_if { package_installed?(kernel_package) }
     end
 
-    rpm_path = "#{Chef::Config[:file_cache_path]}/#{kernel_package}.rpm"
+    # Download into exec_tmp_dir, which ami_cleanup.sh empties, so the rpm is not left in the AMI
+    rpm_path = "#{node['cluster']['exec_tmp_dir']}/#{kernel_package}.rpm"
+    # base_dir is created by :pin
+    directory node['cluster']['exec_tmp_dir'] do
+      not_if { package_installed?(kernel_package) }
+    end
+
     remote_file rpm_path do
       source vault_rpm_url(kernel_package)
       not_if { package_installed?(kernel_package) }

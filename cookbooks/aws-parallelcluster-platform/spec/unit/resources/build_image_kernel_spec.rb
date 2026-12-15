@@ -59,17 +59,13 @@ describe 'build_image_kernel:pin' do
           cached(:kernel_packages) { yum_kernel_packages(version, prefix, kernel_release) }
           cached(:locked_packages) { yum_locked_packages(platform, prefix) }
           cached(:chef_run) do
-            # Count the availability checks per package: the first one is before enabling the vault
+            # The installed checks run in order: vault edit per repo file, vault repositories, rpm directory, rpm download, rpm install.
+            # The package is installed once the step of the source has run, i.e. after the guards before it.
+            guards_before_installed = { 'repositories' => 0, 'vault_repositories' => repo_files.size + 1, 'vault_rpm' => Float::INFINITY }[source]
             checks = Hash.new(0)
-            stubs_for_provider('build_image_kernel[pin]') do |provider|
-              allow(provider).to receive(:package_available?) do |kernel_package|
-                checks[kernel_package] += 1
-                source == 'repositories' || (source == 'vault_repositories' && checks[kernel_package] > 1)
-              end
-            end
             # package_installed? is a shared helper: the guards call it on the resources declared by build_image_kernel
             allow_any_instance_of(Object).to receive(:package_installed?) do |_instance, kernel_package|
-              source == 'repositories' || (source == 'vault_repositories' && checks[kernel_package] > 1)
+              (checks[kernel_package] += 1) > guards_before_installed
             end
             allow(Dir).to receive(:glob).and_call_original
             allow(Dir).to receive(:glob).with('/etc/yum.repos.d/*.repo').and_return(repo_files)
@@ -90,26 +86,32 @@ describe 'build_image_kernel:pin' do
           if platform == 'rocky'
             it "installs the kernel packages from the #{source}" do
               vault_repository = version.to_i == 9 ? 'AppStream' : 'BaseOS'
+              # Each step runs until one installs the package; the two repository attempts may fail
               steps = {
-                'repositories' => ->(kernel_package) { install_package("#{kernel_package} from the enabled repositories").with(package_name: kernel_package) },
-                'vault_repositories' => ->(kernel_package) { install_package("#{kernel_package} from the vault repositories").with(package_name: kernel_package) },
+                'repositories' => lambda do |kernel_package|
+                  install_package("#{kernel_package} from the enabled repositories").with(package_name: kernel_package, ignore_failure: true)
+                end,
+                'vault_repositories' => lambda do |kernel_package|
+                  install_package("#{kernel_package} from the vault repositories").with(package_name: kernel_package, ignore_failure: true)
+                end,
                 'vault_rpm' => lambda do |kernel_package|
                   install_package("#{kernel_package} from the vault rpm").with(
-                    package_name: kernel_package, source: "#{Chef::Config[:file_cache_path]}/#{kernel_package}.rpm"
+                    package_name: kernel_package, source: "/opt/parallelcluster/tmp/#{kernel_package}.rpm", ignore_failure: false
                   )
                 end,
               }
               kernel_packages.each do |kernel_package|
                 steps.each do |step, matcher|
-                  if step == source
+                  if steps.keys.index(step) <= steps.keys.index(source)
                     is_expected.to matcher.call(kernel_package)
                   else
                     is_expected.not_to matcher.call(kernel_package)
                   end
                 end
 
-                rpm_path = "#{Chef::Config[:file_cache_path]}/#{kernel_package}.rpm"
+                rpm_path = "/opt/parallelcluster/tmp/#{kernel_package}.rpm"
                 if source == 'vault_rpm'
+                  is_expected.to create_directory('/opt/parallelcluster/tmp')
                   is_expected.to create_remote_file(rpm_path).with(
                     source: "https://dl.rockylinux.org/vault/rocky/#{version_id}/#{vault_repository}/x86_64/os/Packages/k/#{kernel_package}.rpm"
                   )
@@ -154,7 +156,7 @@ describe 'build_image_kernel:pin' do
     end
   end
 
-  [%w(redhat 9)].each do |platform, version|
+  [%w(redhat 9), %w(rocky 9)].each do |platform, version|
     context "on #{platform}#{version} when the releasever is already pinned" do
       cached(:chef_run) do
         allow_any_instance_of(Object).to receive(:package_installed?).and_return(true)

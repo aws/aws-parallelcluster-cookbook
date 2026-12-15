@@ -52,8 +52,4 @@ action_class do
   def version_id
     node.dig('os_release', 'version_id') || node['platform_version']
   end
-
-  def package_available?(package_name)
-    shell_out('yum', '-q', 'list', package_name).exitstatus.zero?
-  end
 end
