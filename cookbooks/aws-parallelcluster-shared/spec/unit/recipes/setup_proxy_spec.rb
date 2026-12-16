@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'shellwords'
 
 describe 'aws-parallelcluster-shared::setup_proxy' do
   PROXY_URL = 'http://10.0.0.109:8888'
@@ -127,6 +128,15 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
               chef_run
               expect { chef_run.ruby_block(RUBY_BLOCK_NAME).block.call }
                 .to raise_error(RuntimeError, /Invalid install_http_proxy_address/)
+            end
+
+            it 'shell-escapes the value in the proxy env file' do
+              escaped = Shellwords.escape(proxy_value)
+              expect(chef_run).to render_file(PROXY_ENV_FILE).with_content { |content|
+                %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).each do |var|
+                  expect(content).to include("export #{var}=#{escaped}\n")
+                end
+              }
             end
           end
         end
