@@ -27,7 +27,6 @@ describe 'aws-parallelcluster-entrypoints::install' do
   remount_tmp_noexec_recipe = 'aws-parallelcluster-shared::remount_tmp_noexec'
 
   before do
-    stubs_for_resource('log[kernel version]') { |res| allow(res).to receive_shell_out('uname', '-a') }
     @included_recipes = []
     (all_recipes + [setup_proxy_recipe]).each do |recipe_name|
       allow_any_instance_of(Chef::Recipe).to receive(:include_recipe).with(recipe_name) do

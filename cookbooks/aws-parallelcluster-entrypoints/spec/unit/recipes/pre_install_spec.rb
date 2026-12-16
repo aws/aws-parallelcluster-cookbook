@@ -13,8 +13,7 @@
 
 require 'spec_helper'
 
-KERNEL_VERSION_LOGS = ['log[kernel version before pin]', 'log[kernel version after pin]'].freeze
-ORDERED_RESOURCES = [KERNEL_VERSION_LOGS[0], 'build_image_kernel[pin]', KERNEL_VERSION_LOGS[1], 'grub_cmdline[disable nouveau]', 'install_packages[build image prerequisites]'].freeze
+ORDERED_RESOURCES = ['log[kernel version]', 'build_image_kernel[pin]', 'grub_cmdline[disable nouveau]', 'install_packages[build image prerequisites]'].freeze
 PROXY_URL = 'http://10.0.0.109:8888'
 PROXY_RUBY_BLOCK = 'ruby_block[configure proxy from install_http_proxy_address]'
 PROXY_ENV_VARS = %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).freeze
@@ -24,7 +23,6 @@ describe 'aws-parallelcluster-entrypoints::pre_install' do
   os_type_name = 'Validate OS type specified by the user is the same as the OS identified by Ohai'
 
   before do
-    KERNEL_VERSION_LOGS.each { |log| stubs_for_resource(log) { |res| allow(res).to receive_shell_out('uname', '-a') } }
     @included_recipes = []
     allow_any_instance_of(Chef::Recipe).to receive(:include_recipe).with(setup_proxy_recipe) do
       @included_recipes << setup_proxy_recipe
@@ -50,11 +48,11 @@ describe 'aws-parallelcluster-entrypoints::pre_install' do
             expect(@included_recipes).to eq(proxy_set ? [setup_proxy_recipe] : [])
           end
 
-          it 'logs the kernel version around the pin, then disables nouveau and installs the prerequisites, in this order' do
+          it 'logs the kernel version, then pins the kernel, disables nouveau and installs the prerequisites, in this order' do
             expect(chef_run).to pin_build_image_kernel('pin')
             expect(chef_run).to append_grub_cmdline('disable nouveau').with(arguments: %w(rd.driver.blacklist=nouveau nouveau.modeset=0))
             expect(chef_run).to install_build_image_prerequisites_install_packages('build image prerequisites')
-            KERNEL_VERSION_LOGS.each { |log| expect(chef_run).to write_log(log[/\[(.*)\]/, 1]) }
+            expect(chef_run).to write_log('kernel version')
             expect(chef_run.resource_collection.map(&:to_s) & ORDERED_RESOURCES).to eq(ORDERED_RESOURCES)
           end
         end
