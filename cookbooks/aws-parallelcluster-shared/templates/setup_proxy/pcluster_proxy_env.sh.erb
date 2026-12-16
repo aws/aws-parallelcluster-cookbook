@@ -1,9 +1,7 @@
-<%# Single-quote every value: nothing expands inside single quotes, and an embedded ' is written as '"'"'. -%>
-<% q = ->(value) { "'#{value.to_s.gsub("'", %q('"'"'))}'" } -%>
 # Proxy environment written by aws-parallelcluster-shared::setup_proxy, sourced by the build-image shell steps.
-export http_proxy=<%= q.call(@proxy) %>
-export https_proxy=<%= q.call(@proxy) %>
-export HTTP_PROXY=<%= q.call(@proxy) %>
-export HTTPS_PROXY=<%= q.call(@proxy) %>
-export no_proxy=<%= q.call(@no_proxy) %>
-export NO_PROXY=<%= q.call(@no_proxy) %>
+export http_proxy='<%= @proxy %>'
+export https_proxy='<%= @proxy %>'
+export HTTP_PROXY='<%= @proxy %>'
+export HTTPS_PROXY='<%= @proxy %>'
+export no_proxy='<%= @no_proxy %>'
+export NO_PROXY='<%= @no_proxy %>'

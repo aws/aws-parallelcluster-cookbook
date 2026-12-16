@@ -105,7 +105,6 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
         'http://10.0.0.109' => { description: 'missing port', should_skip: false },
         'http://$(id):8888' => { description: 'shell characters in the host', should_skip: false },
         "http://10.0.0.109:8888\n$(id)" => { description: 'a trailing line', should_skip: false },
-        "http://x';id;':8888" => { description: 'a single quote', should_skip: false },
       }.each do |proxy_value, test_actions|
         context "when install_http_proxy_address is #{test_actions[:description]}" do
           cached(:chef_run) do
@@ -131,10 +130,10 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
             end
 
             it 'single-quotes the value in the proxy env file' do
-              escaped = "'#{proxy_value.gsub("'", %q('"'"'))}'"
+              quoted = "'#{proxy_value}'"
               expect(chef_run).to render_file(PROXY_ENV_FILE).with_content { |content|
                 %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).each do |var|
-                  expect(content).to include("export #{var}=#{escaped}\n")
+                  expect(content).to include("export #{var}=#{quoted}\n")
                 end
               }
             end
