@@ -88,7 +88,8 @@ describe 'efs:install_utils' do
         cached(:iso_region) { 'us-iso-test-1' }
         cached(:iso_domain) { 'test.aws.domain' }
         cached(:sources_dir) { '/fake/sources' }
-        cached(:tarball) { 'efs-utils-v9-8-7-1.tar.gz' }
+        # RHEL in ADC is pinned to 3.1.3, the latest efs-utils that builds with the Rust shipped there.
+        cached(:tarball) { platform == 'redhat' ? 'efs-utils-v3-1-3-1.tar.gz' : 'efs-utils-v9-8-7-1.tar.gz' }
         cached(:tarball_url) do
           "https://s3.#{iso_region}.#{iso_domain}/s3-efs-utils-mvp-prod-#{iso_region}/linux/#{tarball}"
         end
