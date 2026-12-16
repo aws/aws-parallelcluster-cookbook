@@ -13,9 +13,16 @@ control 'tag:pre_install_grub_cmdline_nouveau_disabled' do
   title 'Check the kernel command line disables nouveau'
   only_if { !os_properties.on_docker? }
 
+  # RHEL/Rocky 9 read the kernel command line from the BLS entries, set with grubby
+  el9 = (os_properties.redhat? || os_properties.rocky?) && os.release.to_i == 9
+
   %w(rd.driver.blacklist=nouveau nouveau.modeset=0).each do |argument|
     describe file('/etc/default/grub') do
       its('content') { should match(/^GRUB_CMDLINE_LINUX=".*\b#{Regexp.escape(argument)}\b.*"$/) }
     end
+
+    describe command('grubby --info=ALL') do
+      its('stdout') { should match(/^args=".*\b#{Regexp.escape(argument)}\b.*"$/) }
+    end if el9
   end
 end

@@ -44,9 +44,14 @@ action :append do
   execute "Regenerate grub configuration for #{new_resource.name}" do
     command grub_regenerate_command
   end
+
+  update_boot_entries
 end
 
 action_class do
+  # Overridden where the regenerated configuration does not reach the boot entries
+  def update_boot_entries; end
+
   def grub_variable_set?(grub_file, grub_variable)
     ::File.foreach(grub_file).any? { |line| line.start_with?("#{grub_variable}=") }
   end

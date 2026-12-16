@@ -51,6 +51,17 @@ describe 'grub_cmdline:append' do
             platform == 'ubuntu' ? 'update-grub' : 'grub2-mkconfig -o /boot/grub2/grub.cfg'
           )
         end
+
+        # grub2-mkconfig does not update the BLS entries on RHEL/Rocky 9
+        el9 = %w(redhat rocky).include?(platform) && version.to_i == 9
+        it "#{el9 ? 'adds' : 'does not add'} the arguments to the boot entries with grubby" do
+          grubby = "Add the arguments to the boot entries for test"
+          if el9
+            is_expected.to run_execute(grubby).with_command("grubby --update-kernel=ALL --args=\"#{arguments.join(' ')}\"")
+          else
+            is_expected.not_to run_execute(grubby)
+          end
+        end
       end
     end
   end
