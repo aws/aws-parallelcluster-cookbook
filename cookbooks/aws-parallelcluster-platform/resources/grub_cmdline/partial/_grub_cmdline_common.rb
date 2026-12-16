@@ -19,10 +19,20 @@ property :arguments, Array, required: true
 property :grub_variable, String, default: 'GRUB_CMDLINE_LINUX'
 
 action :append do
+  grub_file = '/etc/default/grub'
+
+  # add_to_list edits an existing line only; a missing file still fails below
+  append_if_no_line "Add #{new_resource.grub_variable}" do
+    path grub_file
+    line "#{new_resource.grub_variable}=\"\""
+    only_if { ::File.exist?(grub_file) && !grub_variable_set?(grub_file, new_resource.grub_variable) }
+  end
+
   new_resource.arguments.each do |argument|
     add_to_list "Add #{argument} to #{new_resource.grub_variable}" do
-      path '/etc/default/grub'
-      pattern "#{new_resource.grub_variable}=\""
+      path grub_file
+      # Anchored, to skip commented lines
+      pattern "^#{new_resource.grub_variable}=\""
       delim [' ']
       ends_with '"'
       entry argument
@@ -33,5 +43,11 @@ action :append do
   # Regenerate even when the arguments were already there, as the former build-image step did
   execute "Regenerate grub configuration for #{new_resource.name}" do
     command grub_regenerate_command
+  end
+end
+
+action_class do
+  def grub_variable_set?(grub_file, grub_variable)
+    ::File.foreach(grub_file).any? { |line| line.start_with?("#{grub_variable}=") }
   end
 end
