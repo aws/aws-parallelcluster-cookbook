@@ -77,8 +77,8 @@ end
 ruby_block 'configure proxy from install_http_proxy_address' do
   block do
     if proxy_url && !proxy_url.empty?
-      # Validate proxy URL format: must be http://host:port. The host is restricted to hostname/IP characters
-      # since the URL is written unquoted to the proxy env file sourced by the build-image shell steps.
+      # Validate proxy URL format: must be http://host:port, with the host restricted to hostname/IP characters.
+      # The proxy env file template also shell-escapes every value, since build-image shell steps source it.
       unless proxy_url.match?(%r{\Ahttps?://[A-Za-z0-9.-]+:\d+/?\z})
         raise "Invalid install_http_proxy_address '#{proxy_url}'. Expected format: http://host:port"
       end
