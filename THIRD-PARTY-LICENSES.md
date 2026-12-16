@@ -3,14 +3,14 @@
 ## Contents
 
 - [openpmix; version 5.0.11](#openpmix-version-5011)
-- [Python; version 3.14.10](#python-version-31410)
+- [Python; version 3.14.11](#python-version-31411)
 - [enroot; version 4.2.1-1.el8](#enroot-version-421-1el8)
 - [requests; version 2.34.2](#requests-version-2342)
 - [cookbook-line; version 5.0.0](#cookbook-line-version-500)
 - [python-daemon; version 2.2.4](#python-daemon-version-224)
 - [retrying; version 1.4.2](#retrying-version-142)
-- [boto3; version 1.43.123](#boto3-version-143123)
-- [awscli; version 2.39.7](#awscli-version-2397)
+- [boto3; version 1.44.21](#boto3-version-14421)
+- [awscli; version 2.44.1](#awscli-version-2441)
 - [pyxis; version 0.24.0](#pyxis-version-0240)
 - [aws-cfn-bootstrap; version 2.0-42](#aws-cfn-bootstrap-version-20-42)
 - [cookbook-nfs; version 5.1.6](#cookbook-nfs-version-516)
@@ -19,32 +19,32 @@
 - [cookbook-yum-epel; version 5.0.9](#cookbook-yum-epel-version-509)
 - [cookbook-iptables; version 8.0.0](#cookbook-iptables-version-800)
 - [supervisor; version 4.3.0](#supervisor-version-430)
-- [docutils; version 0.23](#docutils-version-023)
+- [docutils; version 0.23.1](#docutils-version-0231)
 - [jinja2; version 3.1.6](#jinja2-version-316)
-- [click; version 8.5.0](#click-version-850)
+- [click; version 8.5.1](#click-version-851)
 - [Arm Performance Libraries; version 26.01.1](#arm-performance-libraries-version-26011)
-- [Slurm; version 25.11.8](#slurm-version-25118)
+- [Slurm; version 25.11.9](#slurm-version-25119)
 - [stunnel; version 5.82](#stunnel-version-582)
 - [MUNGE; version 0.5.18](#munge-version-0518)
 - [gcc; version 11.3.0](#gcc-version-1130)
 - [MySQL; version 8.4.13-1.el9](#mysql-version-8413-1el9)
-- [Intel MPI; version 2021.18](#intel-mpi-version-202118)
+- [Intel MPI; version 2021.19](#intel-mpi-version-202119)
 - [setuptools; version 84.2.1](#setuptools-version-8421)
 - [jsonschema; version 4.26.0](#jsonschema-version-4260)
-- [efs-utils; version 3.3.4-1.amzn2023](#efs-utils-version-334-1amzn2023)
+- [efs-utils; version 3.3.5-1.amzn2023](#efs-utils-version-335-1amzn2023)
 - [gdrcopy; version 2.6-1](#gdrcopy-version-26-1)
-- [pyyaml; version 6.0.3](#pyyaml-version-603)
+- [pyyaml; version 6.0.4](#pyyaml-version-604)
 - [chevron; version 0.14.0](#chevron-version-0140)
 - [libjwt; version 1.18.4](#libjwt-version-1184)
 - [Amazon DCV; version 2026.0.25174-1.amzn2023](#amazon-dcv-version-2026025174-1amzn2023)
-- [Nvidia Driver; version 595.112.07](#nvidia-driver-version-59511207)
+- [Nvidia Driver; version 595.112.13](#nvidia-driver-version-59511213)
 - [Cuda Samples; version 13.2](#cuda-samples-version-132)
 - [Nvidia CUDA; version 13.2.2](#nvidia-cuda-version-1322)
-- [NVIDIA Fabric Manager; version 595.112.07-1.amzn2023](#nvidia-fabric-manager-version-59511207-1amzn2023)
-- [NVIDIA IMEX; version 595.112.07-1.amzn2023](#nvidia-imex-version-59511207-1amzn2023)
+- [NVIDIA Fabric Manager; version 595.112.13-1.amzn2023](#nvidia-fabric-manager-version-59511213-1amzn2023)
+- [NVIDIA IMEX; version 595.112.13-1.amzn2023](#nvidia-imex-version-59511213-1amzn2023)
 - [NVIDIA NVLSM; version 2025.12.211-1](#nvidia-nvlsm-version-202512211-1)
-- [NVIDIA DCGM; version 4.6.0-1](#nvidia-dcgm-version-460-1)
-- [EFA Installer; version 1.51.0](#efa-installer-version-1510)
+- [NVIDIA DCGM; version 4.6.1-1](#nvidia-dcgm-version-461-1)
+- [EFA Installer; version 1.52.0](#efa-installer-version-1520)
 - [http-parser; version 2.9.4](#http-parser-version-294)
 - [Shared Licenses](#shared-licenses)
 
@@ -52,7 +52,7 @@
 
 <https://github.com/openpmix/openpmix/>
 
-```text
+````text
     * Package openpmix's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/pmix/pmix-5.0.11.tar.gz
 
@@ -153,17 +153,17 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
+````
 
 ---
 
-## Python; version 3.14.10
+## Python; version 3.14.11
 
 <https://www.python.org/>
 
-```text
+````text
     * Package Python's source code may be found at:
-      https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/python/Python-3.14.10.tgz
+      https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/python/Python-3.14.11.tgz
 
 A. HISTORY OF THE SOFTWARE
 ==========================
@@ -442,7 +442,7 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
 LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
 OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
-```
+````
 
 ---
 
@@ -450,7 +450,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 <https://github.com/NVIDIA/enroot>
 
-```text
+````text
     * Package enroot's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/enroot/
 
@@ -658,7 +658,7 @@ This product bundles linux-headers, which is available under a
 
 This product bundles musl, which is available under a
 "MIT" license.  For details, see deps/musl/.
-```
+````
 
 ---
 
@@ -666,11 +666,11 @@ This product bundles musl, which is available under a
 
 <https://pypi.org/project/requests/>
 
-```text
+````text
     * Package requests's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
------ /opt/parallelcluster/pyenv/versions/3.14.10/envs/cookbook_virtualenv/lib/python3.14/site-packages/requests-2.34.2.dist-info/licenses/LICENSE -----
+----- /opt/parallelcluster/pyenv/versions/3.14.11/envs/cookbook_virtualenv/lib/python3.14/site-packages/requests-2.34.2.dist-info/licenses/LICENSE -----
 
 
                                  Apache License
@@ -848,11 +848,11 @@ This product bundles musl, which is available under a
       incurred by, or claims asserted against, such Contributor by reason
       of your accepting any such warranty or additional liability.
 
------ /opt/parallelcluster/pyenv/versions/3.14.10/envs/cookbook_virtualenv/lib/python3.14/site-packages/requests-2.34.2.dist-info/licenses/NOTICE -----
+----- /opt/parallelcluster/pyenv/versions/3.14.11/envs/cookbook_virtualenv/lib/python3.14/site-packages/requests-2.34.2.dist-info/licenses/NOTICE -----
 
 Requests
 Copyright 2019 Kenneth Reitz
-```
+````
 
 ---
 
@@ -860,7 +860,7 @@ Copyright 2019 Kenneth Reitz
 
 <https://github.com/sous-chefs/line>
 
-```text
+````text
     * Package cookbook-line's source code may be found at:
       https://github.com/sous-chefs/line/archive/refs/tags/5.0.0.tar.gz
 
@@ -1065,7 +1065,7 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
-```
+````
 
 ---
 
@@ -1073,13 +1073,13 @@ limitations under the License.
 
 <https://pypi.org/project/python-daemon/>
 
-```text
+````text
     * Package python-daemon's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
-```
+````
 
-- /opt/parallelcluster/pyenv/versions/3.14.10/envs/cfn_bootstrap_virtualenv/lib/python3.14/site-packages/python_daemon-2.2.4.dist-info/LICENSE.ASF-2 — see [Shared license 1](#shared-license-1)
-- /opt/parallelcluster/pyenv/versions/3.14.10/envs/cfn_bootstrap_virtualenv/lib/python3.14/site-packages/python_daemon-2.2.4.dist-info/LICENSE.GPL-3 — see [Shared license 2](#shared-license-2)
+- /opt/parallelcluster/pyenv/versions/3.14.11/envs/cfn_bootstrap_virtualenv/lib/python3.14/site-packages/python_daemon-2.2.4.dist-info/LICENSE.ASF-2 — see [Shared license 1](#shared-license-1)
+- /opt/parallelcluster/pyenv/versions/3.14.11/envs/cfn_bootstrap_virtualenv/lib/python3.14/site-packages/python_daemon-2.2.4.dist-info/LICENSE.GPL-3 — see [Shared license 2](#shared-license-2)
 
 ---
 
@@ -1087,31 +1087,31 @@ limitations under the License.
 
 <https://pypi.org/project/retrying/>
 
-```text
+````text
     * Package retrying's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
------ /opt/parallelcluster/pyenv/versions/3.14.10/envs/cookbook_virtualenv/lib/python3.14/site-packages/retrying-1.4.2.dist-info/licenses/NOTICE.txt -----
+----- /opt/parallelcluster/pyenv/versions/3.14.11/envs/cookbook_virtualenv/lib/python3.14/site-packages/retrying-1.4.2.dist-info/licenses/NOTICE.txt -----
 
 Copyright 2013 Ray Holder
 Copyright 2015 the "retrying" Contributors
 
 SPDX-License-Identifier: Apache-2.0
-```
+````
 
-- /opt/parallelcluster/pyenv/versions/3.14.10/envs/cookbook_virtualenv/lib/python3.14/site-packages/retrying-1.4.2.dist-info/licenses/LICENSE.txt — see [Shared license 1](#shared-license-1)
+- /opt/parallelcluster/pyenv/versions/3.14.11/envs/cookbook_virtualenv/lib/python3.14/site-packages/retrying-1.4.2.dist-info/licenses/LICENSE.txt — see [Shared license 1](#shared-license-1)
 
 ---
 
-## boto3; version 1.43.123
+## boto3; version 1.44.21
 
 <https://pypi.org/project/boto3/>
 
-```text
+````text
     * Package boto3's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
------ /opt/parallelcluster/pyenv/versions/3.14.10/envs/cookbook_virtualenv/lib/python3.14/site-packages/boto3-1.43.123.dist-info/LICENSE -----
+----- /opt/parallelcluster/pyenv/versions/3.14.11/envs/cookbook_virtualenv/lib/python3.14/site-packages/boto3-1.44.21.dist-info/LICENSE -----
 
 
                                  Apache License
@@ -1291,21 +1291,21 @@ SPDX-License-Identifier: Apache-2.0
 
    END OF TERMS AND CONDITIONS
 
------ /opt/parallelcluster/pyenv/versions/3.14.10/envs/cookbook_virtualenv/lib/python3.14/site-packages/boto3-1.43.123.dist-info/NOTICE -----
+----- /opt/parallelcluster/pyenv/versions/3.14.11/envs/cookbook_virtualenv/lib/python3.14/site-packages/boto3-1.44.21.dist-info/NOTICE -----
 
 boto3
 Copyright 2013-2017 Amazon.com, Inc. or its affiliates. All Rights Reserved.
-```
+````
 
 ---
 
-## awscli; version 2.39.7
+## awscli; version 2.44.1
 
 <https://github.com/aws/aws-cli>
 
-```text
+````text
     * Package awscli's source code may be found at:
-      https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.39.7.zip
+      https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.1.zip
 
 Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 
@@ -1319,7 +1319,7 @@ or in the "license" file accompanying this file. This file is
 distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF
 ANY KIND, either express or implied. See the License for the specific
 language governing permissions and limitations under the License.
-```
+````
 
 ---
 
@@ -1327,7 +1327,7 @@ language governing permissions and limitations under the License.
 
 <https://github.com/NVIDIA/pyxis>
 
-```text
+````text
     * Package pyxis's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/pyxis/v0.24.0.tar.gz
 
@@ -1522,7 +1522,7 @@ language governing permissions and limitations under the License.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
-```
+````
 
 ---
 
@@ -1530,7 +1530,7 @@ language governing permissions and limitations under the License.
 
 <https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cfn-helper-scripts-reference.html>
 
-```text
+````text
     * Package aws-cfn-bootstrap's source code may be found at:
       https://s3.amazonaws.com/cloudformation-examples/aws-cfn-bootstrap-py3-latest.tar.gz
 
@@ -1819,7 +1819,7 @@ You should have received a copy of the GNU Lesser General Public
 License along with this library; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
 02110-1301
-```
+````
 
 ---
 
@@ -1827,7 +1827,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
 
 <https://github.com/sous-chefs/nfs>
 
-```text
+````text
     * Package cookbook-nfs's source code may be found at:
       https://github.com/sous-chefs/nfs/archive/refs/tags/5.1.6.tar.gz
 
@@ -2035,7 +2035,7 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
-```
+````
 
 ---
 
@@ -2043,10 +2043,10 @@ limitations under the License.
 
 <https://github.com/sous-chefs/openssh>
 
-```text
+````text
     * Package cookbook-openssh's source code may be found at:
       https://github.com/sous-chefs/openssh/archive/refs/tags/2.11.17.tar.gz
-```
+````
 
 - /etc/chef/cookbooks/openssh/LICENSE — see [Shared license 3](#shared-license-3)
 
@@ -2056,10 +2056,10 @@ limitations under the License.
 
 <https://github.com/sous-chefs/yum>
 
-```text
+````text
     * Package cookbook-yum's source code may be found at:
       https://github.com/sous-chefs/yum/archive/refs/tags/8.0.0.tar.gz
-```
+````
 
 - /etc/chef/cookbooks/yum/LICENSE — see [Shared license 3](#shared-license-3)
 
@@ -2069,10 +2069,10 @@ limitations under the License.
 
 <https://github.com/sous-chefs/yum-epel>
 
-```text
+````text
     * Package cookbook-yum-epel's source code may be found at:
       https://github.com/sous-chefs/yum-epel/archive/refs/tags/5.0.9.tar.gz
-```
+````
 
 - /etc/chef/cookbooks/yum-epel/LICENSE — see [Shared license 3](#shared-license-3)
 
@@ -2082,10 +2082,10 @@ limitations under the License.
 
 <https://github.com/sous-chefs/iptables>
 
-```text
+````text
     * Package cookbook-iptables's source code may be found at:
       https://github.com/sous-chefs/iptables/archive/refs/tags/8.0.0.tar.gz
-```
+````
 
 - /etc/chef/cookbooks/iptables/LICENSE — see [Shared license 3](#shared-license-3)
 
@@ -2095,7 +2095,7 @@ limitations under the License.
 
 <https://pypi.org/project/supervisor/>
 
-```text
+````text
     * Package supervisor's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
@@ -2205,15 +2205,15 @@ Rushing:
   NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION
   WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
   ==============================
-```
+````
 
 ---
 
-## docutils; version 0.23
+## docutils; version 0.23.1
 
 <https://pypi.org/project/docutils/>
 
-```text
+````text
     * Package docutils's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
@@ -2368,7 +2368,7 @@ licenses_ directory.
 .. _OSI-approved: http://opensource.org/licenses/
 .. _license-list:
 .. _GPL-compatible: https://www.gnu.org/licenses/license-list.html
-```
+````
 
 ---
 
@@ -2376,7 +2376,7 @@ licenses_ directory.
 
 <https://pypi.org/project/Jinja2/>
 
-```text
+````text
     * Package jinja2's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
@@ -2408,15 +2408,15 @@ PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
 LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
+````
 
 ---
 
-## click; version 8.5.0
+## click; version 8.5.1
 
 <https://pypi.org/project/click/>
 
-```text
+````text
     * Package click's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
@@ -2448,7 +2448,7 @@ PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
 LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
+````
 
 ---
 
@@ -2456,7 +2456,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 <https://developer.arm.com/tools-and-software/server-and-hpc/downloads/arm-performance-libraries>
 
-```text
+````text
     * Package Arm Performance Libraries's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/armpl/
 
@@ -4503,15 +4503,15 @@ Creative Commons may be contacted at creativecommons.org.
 ===============================================================================
 
 END OF FILE: third_party_licenses.txt
-```
+````
 
 ---
 
-## Slurm; version 25.11.8
+## Slurm; version 25.11.9
 
 <https://github.com/SchedMD/slurm>
 
-```text
+````text
     * Package Slurm's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/slurm/
 
@@ -5240,7 +5240,7 @@ of source files in this program which reference this file.
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-```
+````
 
 ---
 
@@ -5248,7 +5248,7 @@ of source files in this program which reference this file.
 
 <https://www.stunnel.org/>
 
-```text
+````text
     * Package stunnel's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/stunnel/stunnel-5.82.tar.gz
 
@@ -5627,7 +5627,7 @@ proprietary programs.  If your program is a subroutine library, you may
 consider it more useful to permit linking proprietary applications with the
 library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.
-```
+````
 
 ---
 
@@ -5635,10 +5635,10 @@ Public License instead of this License.
 
 <https://github.com/dun/munge>
 
-```text
+````text
     * Package MUNGE's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/munge/munge-0.5.18.tar.gz
-```
+````
 
 - MUNGE/COPYING (fetched from the upstream repository) — see [Shared license 2](#shared-license-2)
 
@@ -5648,7 +5648,7 @@ Public License instead of this License.
 
 <https://gcc.gnu.org/>
 
-```text
+````text
     * Package gcc's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/gcc/gcc-11.3.0.tar.gz
 
@@ -5727,7 +5727,7 @@ The availability of this Exception does not imply any general
 presumption that third-party software is unaffected by the copyleft
 requirements of the license of GCC.
 
-```
+````
 
 - gcc/COPYING3 (fetched from the upstream repository) — see [Shared license 2](#shared-license-2)
 
@@ -11173,15 +11173,15 @@ Written Offer for Source Code
 
 ---
 
-## Intel MPI; version 2021.18
+## Intel MPI; version 2021.19
 
 <https://www.intel.com/content/www/us/en/developer/articles/tool/oneapi-standalone-components.html#mpi>
 
-```text
+````text
     * Package Intel MPI's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/impi/
 
------ /opt/intel/mpi/2021.18/share/doc/mpi/license.txt -----
+----- /opt/intel/mpi/2021.19/share/doc/mpi/license.txt -----
 
 Intel Simplified Software License (Version October 2022)
 
@@ -11330,7 +11330,7 @@ in the State of Delaware, and each party agrees that it submits to the personal
 jurisdiction and venue of those courts and waives any objections. THE UNITED 
 NATIONS CONVENTION ON CONTRACTS FOR THE INTERNATIONAL SALE OF GOODS (1980) IS 
 SPECIFICALLY EXCLUDED AND WILL NOT APPLY TO THE SOFTWARE.
-```
+````
 
 ---
 
@@ -11338,7 +11338,7 @@ SPECIFICALLY EXCLUDED AND WILL NOT APPLY TO THE SOFTWARE.
 
 <https://pypi.org/project/setuptools/>
 
-```text
+````text
     * Package setuptools's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
@@ -11359,7 +11359,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
-```
+````
 
 ---
 
@@ -11367,7 +11367,7 @@ IN THE SOFTWARE.
 
 <https://pypi.org/project/jsonschema/>
 
-```text
+````text
     * Package jsonschema's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
@@ -11390,15 +11390,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-```
+````
 
 ---
 
-## efs-utils; version 3.3.4-1.amzn2023
+## efs-utils; version 3.3.5-1.amzn2023
 
 <https://github.com/aws/efs-utils>
 
-```text
+````text
     * Package efs-utils's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/efs/
 
@@ -11423,7 +11423,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
+````
 
 ---
 
@@ -11431,7 +11431,7 @@ SOFTWARE.
 
 <https://github.com/NVIDIA/gdrcopy>
 
-```text
+````text
     * Package gdrcopy's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/gdr_copy/
 
@@ -11454,15 +11454,15 @@ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
-```
+````
 
 ---
 
-## pyyaml; version 6.0.3
+## pyyaml; version 6.0.4
 
 <https://pypi.org/project/PyYAML/>
 
-```text
+````text
     * Package pyyaml's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
@@ -11486,7 +11486,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
+````
 
 ---
 
@@ -11494,7 +11494,7 @@ SOFTWARE.
 
 <https://pypi.org/project/chevron/>
 
-```text
+````text
     * Package chevron's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/PyPi/x86_64/pypi-cookbook-dependencies-3.14-x86_64.tgz
 
@@ -11520,7 +11520,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-```
+````
 
 ---
 
@@ -11528,7 +11528,7 @@ SOFTWARE.
 
 <https://github.com/benmcollins/libjwt>
 
-```text
+````text
     * Package libjwt's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/jwt/v1.18.4.tar.gz
 
@@ -11905,7 +11905,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
-```
+````
 
 ---
 
@@ -11913,7 +11913,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 <https://www.nice-dcv.com/>
 
-```text
+````text
     * Package Amazon DCV's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/dcv/
 
@@ -12320,17 +12320,17 @@ Regulation and the Defense Federal Acquisition Regulation Supplement.
 (m) No Third-Party Beneficiaries. This EULA does not create any third-party
 beneficiary rights in any individual or entity that is not a party to this
 EULA.  
-```
+````
 
 ---
 
-## Nvidia Driver; version 595.112.07
+## Nvidia Driver; version 595.112.13
 
 <https://www.nvidia.com/download/index.aspx?lang=en-us>
 
-```text
+````text
     * Package Nvidia Driver's source code may be found at:
-      https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/nvidia_driver/NVIDIA-Linux-x86_64-595.112.07.run
+      https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/nvidia_driver/NVIDIA-Linux-x86_64-595.112.13.run
 
 NVIDIA Driver License Agreement
 
@@ -12748,7 +12748,7 @@ For any questions regarding this Agreement, please contact NVIDIA at
 driver-licensing@nvidia.com
 
 (v. February 25, 2025)
-```
+````
 
 ---
 
@@ -12756,7 +12756,7 @@ driver-licensing@nvidia.com
 
 <https://github.com/NVIDIA/cuda-samples/>
 
-```text
+````text
     * Package Cuda Samples's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/cuda/samples/v13.2.tar.gz
 
@@ -12788,7 +12788,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 For additional information on the license terms, see the CUDA EULA at
 https://docs.nvidia.com/cuda/eula/index.html
-```
+````
 
 ---
 
@@ -12796,7 +12796,7 @@ https://docs.nvidia.com/cuda/eula/index.html
 
 <https://developer.nvidia.com/cuda-toolkit>
 
-```text
+````text
     * Package Nvidia CUDA's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/cuda/
 
@@ -14521,15 +14521,15 @@ conditions:
     SUCH DAMAGE.
 -----------------
 
-```
+````
 
 ---
 
-## NVIDIA Fabric Manager; version 595.112.07-1.amzn2023
+## NVIDIA Fabric Manager; version 595.112.13-1.amzn2023
 
 <https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/>
 
-```text
+````text
     * Package NVIDIA Fabric Manager's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/nvidia_fabric/
 
@@ -15333,17 +15333,17 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
 ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
-```
+````
 
 - /usr/share/licenses/nvidia-fabricmanager/LICENSE — see [Shared license 4](#shared-license-4)
 
 ---
 
-## NVIDIA IMEX; version 595.112.07-1.amzn2023
+## NVIDIA IMEX; version 595.112.13-1.amzn2023
 
 <https://docs.nvidia.com/multi-node-nvlink-systems/imex-guide/>
 
-```text
+````text
     * Package NVIDIA IMEX's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/nvidia_imex/
 
@@ -16679,7 +16679,7 @@ necessary.  Here is a sample; alter the names:
   Ty Coon, President of Vice
 
 That's all there is to it!
-```
+````
 
 - /usr/share/licenses/nvidia-imex/LICENSE — see [Shared license 4](#shared-license-4)
 
@@ -16689,7 +16689,7 @@ That's all there is to it!
 
 <https://docs.nvidia.com/networking/display/mlnxofedv461000/nvidia+subnet+manager>
 
-```text
+````text
     * Package NVIDIA NVLSM's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/nvidia_nvlsm/
 
@@ -16826,15 +16826,15 @@ United States Bureau of Export Administration or any export laws,
 restrictions or regulations.  This LICENSE may only be modified in
 writing signed by an authorized officer of NVIDIA.
 
-```
+````
 
 ---
 
-## NVIDIA DCGM; version 4.6.0-1
+## NVIDIA DCGM; version 4.6.1-1
 
 <https://developer.nvidia.com/dcgm>
 
-```text
+````text
     * Package NVIDIA DCGM's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/nvidia_dcgm/
 
@@ -17474,17 +17474,17 @@ components are licensed to Licensee pursuant to the following terms and conditio
     FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
     ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
     DEALINGS IN THE SOFTWARE.
-```
+````
 
 ---
 
-## EFA Installer; version 1.51.0
+## EFA Installer; version 1.52.0
 
 <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa-start.html>
 
-```text
+````text
     * Package EFA Installer's source code may be found at:
-      https://efa-installer.amazonaws.com/aws-efa-installer-1.51.0.tar.gz
+      https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
 
 ----- /opt/amazon/efa/share/doc/libfabric-aws/COPYING -----
 
@@ -18120,7 +18120,7 @@ warranty express or implied, or assumes any legal liability or responsibility
 for the accuracy, completeness, or usefulness of any information, apparatus,
 product, or process disclosed, or represents that its use would not infringe
 privately owned rights.
-```
+````
 
 ---
 
@@ -18128,7 +18128,7 @@ privately owned rights.
 
 <https://github.com/nodejs/http-parser>
 
-```text
+````text
     * Package http-parser's source code may be found at:
       https://us-east-1-aws-parallelcluster.s3.us-east-1.amazonaws.com/archives/dependencies/http_parser/
 
@@ -18151,7 +18151,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE. 
-```
+````
 
 ---
 
@@ -18161,7 +18161,7 @@ Each license text below is shared by two or more of the packages listed above an
 
 ### Shared license 1
 
-```text
+````text
 
                                  Apache License
                            Version 2.0, January 2004
@@ -18364,11 +18364,11 @@ Each license text below is shared by two or more of the packages listed above an
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
-```
+````
 
 ### Shared license 2
 
-```text
+````text
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
@@ -19043,11 +19043,11 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <http://www.gnu.org/philosophy/why-not-lgpl.html>.
-```
+````
 
 ### Shared license 3
 
-```text
+````text
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -19250,11 +19250,11 @@ Public License instead of this License.  But first, please read
    See the License for the specific language governing permissions and
    limitations under the License.
 
-```
+````
 
 ### Shared license 4
 
-```text
+````text
            License For Customer Use of NVIDIA Software
 
 
@@ -19388,4 +19388,4 @@ United States Bureau of Export Administration or any export laws,
 restrictions or regulations.  This LICENSE may only be modified in
 writing signed by an authorized officer of NVIDIA.
 
-```
+````
