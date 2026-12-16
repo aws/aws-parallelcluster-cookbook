@@ -16,7 +16,7 @@ os_type 'Validate OS type specified by the user is the same as the OS identified
 
 # build-image runs install after the reboot that follows pre_install
 log 'kernel version' do
-  message lazy { "Kernel version is #{shell_out!('uname', '-a').stdout.strip}" }
+  message "Kernel version is #{node['kernel']['release']}"
 end
 
 # build-image runs pre_install also on a bootstrapped parent image: remove its kernel pin before skipping the install

@@ -20,17 +20,13 @@ os_type 'Validate OS type specified by the user is the same as the OS identified
 
 include_recipe "aws-parallelcluster-shared::setup_proxy" if node['cluster']['install_http_proxy_address']
 
-log 'kernel version before pin' do
-  message lazy { "Kernel version is #{shell_out!('uname', '-a').stdout.strip}" }
+log 'kernel version' do
+  message "Kernel version is #{node['kernel']['release']}"
 end
 
 # Install the packages matching the running kernel and lock the kernel, so that the reboot does not change it.
 # aws-parallelcluster-entrypoints::install removes the locks at its end.
 build_image_kernel 'pin'
-
-log 'kernel version after pin' do
-  message lazy { "Kernel version is #{shell_out!('uname', '-a').stdout.strip}" }
-end
 
 grub_cmdline 'disable nouveau' do
   arguments %w(rd.driver.blacklist=nouveau nouveau.modeset=0)
