@@ -27,6 +27,9 @@ if node['cluster']['node_type'] == 'HeadNode'
     user 'root'
     group 'root'
     code <<-EOH
+      # Right after the mode of a shared /home changes, the NFS client can still return the previous one:
+      # opening /home makes it refresh the attributes of /home, so that --reference reads the current ones
+      ls /home > /dev/null
       # rsync applies the mode and owner of the backup directory to /home: keep the ones set when mounting /home
       chmod --reference=/home #{node['cluster']['exec_tmp_dir']}/home
       chown --reference=/home #{node['cluster']['exec_tmp_dir']}/home
