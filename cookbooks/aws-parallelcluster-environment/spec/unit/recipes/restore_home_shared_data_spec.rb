@@ -18,6 +18,10 @@ describe 'aws-parallelcluster-environment::restore_home_shared_data' do
           code = chef_run.find_resource(:bash, 'Restore /home').code
           expect(code).to include('ls /home > /dev/null')
           expect(code.index('ls /home > /dev/null')).to be < code.index('chmod --reference=/home')
+          expect(code).to include("chmod --reference=/home #{exec_tmp_dir}/home")
+          expect(code).to include("chown --reference=/home #{exec_tmp_dir}/home")
+          expect(code).to include("rsync -a --ignore-existing #{exec_tmp_dir}/home/ /home")
+          expect(code).to include("diff -r #{exec_tmp_dir}/home/ /home")
         end
       end
 
