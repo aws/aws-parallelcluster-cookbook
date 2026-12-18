@@ -23,6 +23,12 @@ def aws_domain
   end
 end
 
+# CA bundle shipped on us-iso* hosts; empty string in all other regions.
+def aws_ca_bundle
+  region = aws_region
+  region.start_with?('us-iso') ? "/etc/pki/#{region}/certs/ca-bundle.pem" : ''
+end
+
 # Virtual Environments
 def virtualenv_path(pyenv_root:, python_version:, virtualenv_name:)
   "#{pyenv_root}/versions/#{python_version}/envs/#{virtualenv_name}"
