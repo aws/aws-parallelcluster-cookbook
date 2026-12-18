@@ -32,6 +32,11 @@ action_class do
   def build_image_prerequisites
     %w(build-essential wget jq)
   end
+
+  # Skipped if the index was just refreshed, e.g. by build_image_kernel
+  def refresh_package_index
+    apt_update 'ca_certificates'
+  end
 end
 
 def default_packages

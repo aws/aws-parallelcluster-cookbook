@@ -28,6 +28,11 @@ end
 # aws-parallelcluster-entrypoints::install removes the locks at its end.
 build_image_kernel 'pin'
 
+# After the pin, so that on rhel9/rocky9 it resolves against the pinned releasever
+install_packages 'upgrade ca-certificates' do
+  action :upgrade_ca_certificates
+end
+
 grub_cmdline 'disable nouveau' do
   arguments %w(rd.driver.blacklist=nouveau nouveau.modeset=0)
 end

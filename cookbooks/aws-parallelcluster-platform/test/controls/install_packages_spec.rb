@@ -79,3 +79,18 @@ control 'tag:pre_install_build_image_prerequisites_installed' do
     end
   end
 end
+
+control 'tag:pre_install_ca_certificates_upgraded' do
+  title 'Check ca-certificates is installed and its CA bundle is generated'
+  only_if { !os_properties.on_docker? }
+
+  describe package('ca-certificates') do
+    it { should be_installed }
+  end
+
+  ca_bundle = os_properties.debian_family? ? '/etc/ssl/certs/ca-certificates.crt' : '/etc/pki/tls/certs/ca-bundle.crt'
+  describe file(ca_bundle) do
+    it { should exist }
+    its('size') { should be > 0 }
+  end
+end

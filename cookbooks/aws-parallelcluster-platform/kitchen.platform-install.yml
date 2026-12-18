@@ -88,6 +88,14 @@ suites:
         - /tag:pre_install_build_image_prerequisites/
     attributes:
       resource: install_packages:install_build_image_prerequisites
+  - name: install_packages_ca_certificates
+    run_list:
+      - recipe[aws-parallelcluster-tests::test_resource]
+    verifier:
+      controls:
+        - /tag:pre_install_ca_certificates/
+    attributes:
+      resource: install_packages:upgrade_ca_certificates
   - name: intel_hpc
     run_list:
       - recipe[aws-parallelcluster-tests::setup]

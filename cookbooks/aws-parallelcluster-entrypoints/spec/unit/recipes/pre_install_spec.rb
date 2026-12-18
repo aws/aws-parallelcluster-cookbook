@@ -13,7 +13,7 @@
 
 require 'spec_helper'
 
-ORDERED_RESOURCES = ['log[kernel version]', 'build_image_kernel[pin]', 'grub_cmdline[disable nouveau]', 'install_packages[build image prerequisites]'].freeze
+ORDERED_RESOURCES = ['log[kernel version]', 'build_image_kernel[pin]', 'install_packages[upgrade ca-certificates]', 'grub_cmdline[disable nouveau]', 'install_packages[build image prerequisites]'].freeze
 PROXY_URL = 'http://10.0.0.109:8888'
 PROXY_RUBY_BLOCK = 'ruby_block[configure proxy from install_http_proxy_address]'
 PROXY_ENV_VARS = %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).freeze
@@ -48,8 +48,9 @@ describe 'aws-parallelcluster-entrypoints::pre_install' do
             expect(@included_recipes).to eq(proxy_set ? [setup_proxy_recipe] : [])
           end
 
-          it 'logs the kernel version, then pins the kernel, disables nouveau and installs the prerequisites, in this order' do
+          it 'logs the kernel version, then pins the kernel, upgrades ca-certificates, disables nouveau and installs the prerequisites, in this order' do
             expect(chef_run).to pin_build_image_kernel('pin')
+            expect(chef_run).to upgrade_ca_certificates_install_packages('upgrade ca-certificates')
             expect(chef_run).to append_grub_cmdline('disable nouveau').with(arguments: %w(rd.driver.blacklist=nouveau nouveau.modeset=0))
             expect(chef_run).to install_build_image_prerequisites_install_packages('build image prerequisites')
             expect(chef_run).to write_log('kernel version')
