@@ -16,6 +16,14 @@ class ConvergeInstallPackages
       end
     end
   end
+
+  def self.upgrade_ca_certificates(chef_run)
+    chef_run.converge_dsl('aws-parallelcluster-platform') do
+      install_packages 'upgrade ca-certificates' do
+        action :upgrade_ca_certificates
+      end
+    end
+  end
 end
 
 describe 'install_packages:setup' do
@@ -109,6 +117,51 @@ describe 'install_packages:install_build_image_prerequisites' do
         is_expected.not_to install_install_packages('default')
         is_expected.not_to install_robust_package('install_packages default')
         is_expected.not_to install_package(default_packages)
+      end
+    end
+  end
+end
+
+describe 'install_packages:upgrade_ca_certificates' do
+  for_all_oses do |platform, version|
+    [true, false].each do |installed|
+      context "on #{platform}#{version} when ca-certificates is #{installed ? '' : 'not '}installed" do
+        let(:chef_run) do
+          stubs_for_provider('install_packages[upgrade ca-certificates]') do |provider|
+            # Stubbing shell_out with the exact command checks that the platform-specific package_installed? is used:
+            # any other command raises an unexpected arguments error
+            if platform == 'ubuntu'
+              allow(provider).to receive(:shell_out).with('dpkg-query', '-W', '--showformat=${Status}', 'ca-certificates')
+                                                    .and_return(double(stdout: installed ? 'install ok installed' : ''))
+            else
+              allow(provider).to receive(:shell_out).with('rpm', '-q', 'ca-certificates')
+                                                    .and_return(double(exitstatus: installed ? 0 : 1))
+            end
+          end
+          ConvergeInstallPackages.upgrade_ca_certificates(runner(platform: platform, version: version, step_into: ['install_packages']))
+        end
+
+        if installed
+          it 'upgrades ca-certificates with retries' do
+            is_expected.to upgrade_package('ca-certificates').with(retries: 10, retry_delay: 5)
+          end
+
+          it 'does not install the default packages' do
+            is_expected.not_to install_install_packages('default')
+            expect(chef_run.find_resources(:robust_package)).to be_empty
+            expect(chef_run.find_resources(:package).map(&:name)).to eq(['ca-certificates'])
+          end
+
+          if platform == 'ubuntu'
+            it 'refreshes the package index if stale' do
+              is_expected.to periodic_apt_update('ca_certificates')
+            end
+          end
+        else
+          it 'fails as ca-certificates is not installed' do
+            expect { chef_run }.to raise_error(RuntimeError, /ca-certificates is not installed/)
+          end
+        end
       end
     end
   end
