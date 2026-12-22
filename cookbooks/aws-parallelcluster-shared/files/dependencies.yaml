@@ -49,84 +49,72 @@ dependencies:
       arch: x86_64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/amazon/2023/cinc-19.4.46-1.amazon2023.x86_64.rpm
       pcluster_s3_path: cinc/amazon/2023/cinc-19.4.46-1.amazon2023.x86_64.rpm
-      checksum_file: true
       sha256: "d523de2cf30e966c55e29c50a624803475b8f5702b94eb5e5c46f311d76d2dea"
       crc64nvme: "5PsLpp+nnZs="
     - os: [amzn2023]
       arch: aarch64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/amazon/2023/cinc-19.4.46-1.amazon2023.aarch64.rpm
       pcluster_s3_path: cinc/amazon/2023/cinc-19.4.46-1.amazon2023.aarch64.rpm
-      checksum_file: true
       sha256: "9b02e9b00a6cf01bd2486a50352c699a9af9cf994dc5e56afa19976d0c362386"
       crc64nvme: "bryikP7KDjE="
     - os: [rhel8, rocky8]
       arch: x86_64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/el/8/cinc-19.4.46-1.el8.x86_64.rpm
       pcluster_s3_path: cinc/el/8/cinc-19.4.46-1.el8.x86_64.rpm
-      checksum_file: true
       sha256: "c26818ca43c417b112f5ed14aa2361074582467076b04852780db0cfe21a8d8d"
       crc64nvme: "D5fVz/WzFAA="
     - os: [rhel8, rocky8]
       arch: aarch64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/el/8/cinc-19.4.46-1.el8.aarch64.rpm
       pcluster_s3_path: cinc/el/8/cinc-19.4.46-1.el8.aarch64.rpm
-      checksum_file: true
       sha256: "0cf338635770f276e6f82aa55d0dc9db945ab8f9d6aac16f9bdc4a7c1edf0116"
       crc64nvme: "hPgLJ3dXWP4="
     - os: [rhel9, rocky9]
       arch: x86_64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/el/9/cinc-19.4.46-1.el9.x86_64.rpm
       pcluster_s3_path: cinc/el/9/cinc-19.4.46-1.el9.x86_64.rpm
-      checksum_file: true
       sha256: "a131bdc62ce2d60e031a1346ba3915ecbea36beb5d279f32fd810a145e80f971"
       crc64nvme: "MSCzldk//9I="
     - os: [rhel9, rocky9]
       arch: aarch64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/el/9/cinc-19.4.46-1.el9.aarch64.rpm
       pcluster_s3_path: cinc/el/9/cinc-19.4.46-1.el9.aarch64.rpm
-      checksum_file: true
       sha256: "fb2ddc473ddee96418956144df894defecd61b1c46bc4b4a0ab0d57eaa248257"
       crc64nvme: "5g2YXByzWF8="
     - os: [ubuntu2204]
       arch: x86_64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/22.04/cinc_19.4.46-1_amd64.deb
       pcluster_s3_path: cinc/ubuntu/22.04/cinc_19.4.46-1_amd64.deb
-      checksum_file: true
       sha256: "fb419dbbee156f5df23d9c6f86519f22ec220bf23ef7e04749d3ce9f2745e8e2"
       crc64nvme: "UL+n476RfPo="
     - os: [ubuntu2204]
       arch: aarch64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/22.04/cinc_19.4.46-1_arm64.deb
       pcluster_s3_path: cinc/ubuntu/22.04/cinc_19.4.46-1_arm64.deb
-      checksum_file: true
       sha256: "842287566a906b61b5efc757366adf687fd774f23b027cfaf9276e64a629d289"
       crc64nvme: "TP4Fy49+4KQ="
     - os: [ubuntu2404]
       arch: x86_64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/24.04/cinc_19.4.46-1_amd64.deb
       pcluster_s3_path: cinc/ubuntu/24.04/cinc_19.4.46-1_amd64.deb
-      checksum_file: true
       sha256: "71dd1056fc86b29b94d95798d087df8ad081670d070f01dbc38a87e9f8e02a22"
       crc64nvme: "PL50oX7vizs="
     - os: [ubuntu2404]
       arch: aarch64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/24.04/cinc_19.4.46-1_arm64.deb
       pcluster_s3_path: cinc/ubuntu/24.04/cinc_19.4.46-1_arm64.deb
-      checksum_file: true
       sha256: "28ea28866aacbac77fdca0b3550c6700225624d345592cddbeb6b1b929a2b107"
       crc64nvme: "Jn7BRnP6uFE="
     - os: [ubuntu2604]
       arch: x86_64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/26.04/cinc_19.4.46-1_amd64.deb
       pcluster_s3_path: cinc/ubuntu/26.04/cinc_19.4.46-1_amd64.deb
-      checksum_file: true
       sha256: "6b22bdd5787b9132d1ab2950a4ef9767d1370e2335be7ed585272c58cd420420"
       crc64nvme: "cY1fiXj9scM="
     - os: [ubuntu2604]
       arch: aarch64
       vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/26.04/cinc_19.4.46-1_arm64.deb
       pcluster_s3_path: cinc/ubuntu/26.04/cinc_19.4.46-1_arm64.deb
-      checksum_file: true
       sha256: "998eddb16ff05b3b7c01271edea62d2cff702dcc89dc6f153cf5c9e30ea5d9d1"
       crc64nvme: "Sv4rm427L7Q="
   cuda:
@@ -340,104 +328,104 @@ dependencies:
       crc64nvme: "INIJGQHnFzo="
   dcv:
     track: "latest"
-    version: "2026.0-25174"
+    version: "2026.0-26285"
     license: LicenseRef-AWS-DCV-EULA
     verify: sha_file
     files:
     - os: [amzn2023]
       arch: x86_64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz.sha256sum
-      sha256: "2e698abfd3b207b41dbfbbe3dc9512abac338b8ecf227bb01d53aafcd62ea855"
-      crc64nvme: "YreEpahBxyw="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-amzn2023-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-amzn2023-x86_64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-amzn2023-x86_64.tgz.sha256sum
+      sha256: "5e4c2a057371f2ad450f3790a778a3117bc419f4c06b65223a5790e74bc56c7c"
+      crc64nvme: "c/nEqSbox68="
     - os: [amzn2023]
       arch: aarch64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz.sha256sum
-      sha256: "f32d25efc9e15249f2f19622d381d579c15c6fe70cffc437d91b64fc72927065"
-      crc64nvme: "ERNYBlaVVGA="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-amzn2023-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-amzn2023-aarch64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-amzn2023-aarch64.tgz.sha256sum
+      sha256: "b132979e66e2c74378e72d05cd5d03b8f579be03efc609302cd97ce7c2dec43f"
+      crc64nvme: "5AfVaEmfl+w="
     - os: [rhel8, rocky8]
       arch: x86_64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-x86_64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-el8-x86_64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-x86_64.tgz.sha256sum
-      sha256: "2e09c2126d77b9726f02abb4655dce982c6ef29089de4f488e939747645ddf16"
-      crc64nvme: "qeS0+nb3yLc="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-el8-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-el8-x86_64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-el8-x86_64.tgz.sha256sum
+      sha256: "a09dc9de0e6417a447f973e377c83f4a68b43710cbcaaa8ff1170ad462266ac7"
+      crc64nvme: "Hz2xGs4iN1s="
     - os: [rhel8, rocky8]
       arch: aarch64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-aarch64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-el8-aarch64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-aarch64.tgz.sha256sum
-      sha256: "1cba868399eb072b5c4b38dc6280ec81bad7b5cee064a65d45375e336a985138"
-      crc64nvme: "xi64ZiaX6CY="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-el8-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-el8-aarch64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-el8-aarch64.tgz.sha256sum
+      sha256: "f413d5467a205866151cc36a96a6c501f2572bfdfc2dd5d569a2e9659341affd"
+      crc64nvme: "0QZRZunRcdo="
     - os: [rhel9, rocky9]
       arch: x86_64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-x86_64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-el9-x86_64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-x86_64.tgz.sha256sum
-      sha256: "8429668d63dc86f668c8f53f8b681c381e9948ec0dd067a29d3dd843576cc593"
-      crc64nvme: "tQEjXaUamNE="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-el9-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-el9-x86_64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-el9-x86_64.tgz.sha256sum
+      sha256: "5e209ffa1c913d47325a534a86f5cbed905d0e639def6cf3ec83a164fb892f26"
+      crc64nvme: "sFO6XJbvK6o="
     - os: [rhel9, rocky9]
       arch: aarch64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-aarch64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-el9-aarch64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-aarch64.tgz.sha256sum
-      sha256: "29876a1df890cded7fe25bc9cf71709013c8d7952b8cf918485f92152110bd86"
-      crc64nvme: "MzT01MpizfQ="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-el9-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-el9-aarch64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-el9-aarch64.tgz.sha256sum
+      sha256: "a00ffed838e8a455d6e7e8302aacec02325b96d9e8f14d8c6d581b22ccaa7c4d"
+      crc64nvme: "mgrT4LpFuLs="
     - os: [ubuntu2204]
       arch: x86_64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz.sha256sum
-      sha256: "5eff9d47a964e8cd412572ba486f3f38321a1e23943ed0817f5303b285cce00e"
-      crc64nvme: "8dwHyZ26PEo="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2204-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-ubuntu2204-x86_64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2204-x86_64.tgz.sha256sum
+      sha256: "3688a97d03bc63f2c97a66e461159fc44f1e076751c6ce7b6fd6b69bd7c38f1c"
+      crc64nvme: "laUCVndkub4="
     - os: [ubuntu2204]
       arch: aarch64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-aarch64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2204-aarch64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-aarch64.tgz.sha256sum
-      sha256: "91d089e803b64def80c634eb19fe9d54daa3280cfaa7757ca1cb520d468da680"
-      crc64nvme: "kStg9epa5uY="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2204-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-ubuntu2204-aarch64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2204-aarch64.tgz.sha256sum
+      sha256: "82745c30262ca30a958c93051dd6b08130949008df64dd9574391d016600a093"
+      crc64nvme: "Pb+cqdsclTI="
     - os: [ubuntu2404]
       arch: x86_64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-x86_64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2404-x86_64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-x86_64.tgz.sha256sum
-      sha256: "4694071af44270952e375aceeddf402e90aaa110b2c586ae973aa3e503d907e7"
-      crc64nvme: "mmw0AiTaj+g="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2404-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-ubuntu2404-x86_64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2404-x86_64.tgz.sha256sum
+      sha256: "13206d4b38cd8996d7332ccc92100ef14c6177f378808afbcd27b4baf33126a3"
+      crc64nvme: "mFkW+sL3qtc="
     - os: [ubuntu2404]
       arch: aarch64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-aarch64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2404-aarch64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-aarch64.tgz.sha256sum
-      sha256: "8010ea95cfa6b11c2904e37ad50bd1d7d19040f2631eca9099a023e65aa7c65e"
-      crc64nvme: "bhVJR/XWPA8="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2404-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-ubuntu2404-aarch64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2404-aarch64.tgz.sha256sum
+      sha256: "2038b380dd1d64d3d0a53a9503300610026b404047ad233e06c8b909b3246ebe"
+      crc64nvme: "marAPjswnvA="
     - os: [ubuntu2604]
       arch: x86_64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-x86_64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2604-x86_64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-x86_64.tgz.sha256sum
-      sha256: "92765147dc09f1b2a6c08c7d35fc81f7cad810dcd43d0a5fb6c8cc244094afde"
-      crc64nvme: "ZBf50h2tYBs="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2604-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-ubuntu2604-x86_64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2604-x86_64.tgz.sha256sum
+      sha256: "f3060526bd2a27d15929bf963a719ef68633603fe223f472f429f7ad6eb18fa7"
+      crc64nvme: "RofazeRne0o="
     - os: [ubuntu2604]
       arch: aarch64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-aarch64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2604-aarch64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-aarch64.tgz.sha256sum
-      sha256: "589431ebd3818ec7b14a8c61e6cf18caf1fe4af34fa60993f6f80059d082be17"
-      crc64nvme: "iKYlLhyYmGo="
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2604-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-26285-ubuntu2604-aarch64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-26285-ubuntu2604-aarch64.tgz.sha256sum
+      sha256: "68647c4230fab98ca5e4fdbf65fd86880516985f3b3c98c40d55946428603b29"
+      crc64nvme: "8QF8mR1gif0="
   efa:
     track: "latest"
-    version: "1.52.0"
+    version: "1.52.1"
     license: LicenseRef-AWS-EFA-Installer
     verify: gpg
     files:
-    - vendor_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
-      download_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
-      signature: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz.sig
-      sha256: "e44af72a7916c0f2820393985d45ce9f791598a37c3b19d0dcdea7a22981b569"
+    - vendor_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.1.tar.gz
+      download_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.1.tar.gz
+      signature: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.1.tar.gz.sig
+      sha256: "06c2a2d29bdbb565d82b324018ffc726539f363d742d2efbbaee3f4068f79c72"
       crc64nvme: null
   efs_utils:
     track: "3.x"
@@ -816,65 +804,65 @@ dependencies:
       crc64nvme: "qiqnRDbICi8="
   pmix:
     track: "5.0.x"
-    version: "5.0.11"
+    version: "5.0.12"
     license: BSD-3-Clause
     verify: github_digest
     files:
-    - vendor_url: https://github.com/openpmix/openpmix/releases/download/v5.0.11/pmix-5.0.11.tar.gz
-      pcluster_s3_path: dependencies/pmix/pmix-5.0.11.tar.gz
-      sha256: "11d91183c4fd77117d9e7f186a1f4fde182895314b18fc5783fee7e2e5595e88"
-      crc64nvme: "dRuNNCC7be0="
+    - vendor_url: https://github.com/openpmix/openpmix/releases/download/v5.0.12/pmix-5.0.12.tar.gz
+      pcluster_s3_path: dependencies/pmix/pmix-5.0.12.tar.gz
+      sha256: "20222c5b749d9d8a85884d9cc63210089a94b2c1f4d47fa6941f022f3cfc07dc"
+      crc64nvme: "RHKmSTKoZe0="
   pypi_cfn:
-    version: "2026.12.09-af549e1f"
+    version: "2026.12.22-62060253"
     license: NOASSERTION
     verify: pypi
     lock: pypi/cfn.lock
-    lock_sha256: "af549e1ff2741f15e8c317e7d30b8a7661466dc9197f4d7d15cae972a175009c"
+    lock_sha256: "62060253f12a469edae62b10a53134ba55dc7499a839e7a5dcfed6725d5f2f3e"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.09-af549e1f-cfn.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.22-62060253-cfn.tgz
       build: pypi_bundle
-      sha256: "59d1b951bd7fb088a6438c1786aa0ba26d5e9cb3e8ca12eed81d0929b008d47e"
-      crc64nvme: "K3xch+tAU94="
+      sha256: "b5059651d2efe374d4a2bd02386027dbb960ab97462e19d20d46dfe6cef65d25"
+      crc64nvme: "Q3AX6roUmZ8="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.09-af549e1f-cfn.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.22-62060253-cfn.tgz
       build: pypi_bundle
-      sha256: "59d1b951bd7fb088a6438c1786aa0ba26d5e9cb3e8ca12eed81d0929b008d47e"
-      crc64nvme: "K3xch+tAU94="
+      sha256: "b5059651d2efe374d4a2bd02386027dbb960ab97462e19d20d46dfe6cef65d25"
+      crc64nvme: "Q3AX6roUmZ8="
   pypi_cookbook:
-    version: "2026.12.09-a4a58663"
+    version: "2026.12.22-eef21014"
     license: NOASSERTION
     verify: pypi
     lock: pypi/cookbook.lock
-    lock_sha256: "a4a58663790961ddbdc5248336042e6d5704bd3758e0a0830c6ded761ce99ce9"
+    lock_sha256: "eef210143da0833c965c3fc635615b9cccc2d8af9d5afe91bea3b57e9fbcee62"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.09-a4a58663-cookbook.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.22-eef21014-cookbook.tgz
       build: pypi_bundle
-      sha256: "7e6046536242898b4957b0e41456bc306fc8f073b1eeec828c528086004caccf"
-      crc64nvme: "+BMEGjttGcQ="
+      sha256: "f0974b4cfbec7e1c822cb39dc33fa49908b923fec51c89d7656286993dc009aa"
+      crc64nvme: "HX1pAPJVaiA="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.09-a4a58663-cookbook.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.22-eef21014-cookbook.tgz
       build: pypi_bundle
-      sha256: "4c75e599fd269e95e4fa68f1fd374f91c447d0635d3e642b95c198891790e312"
-      crc64nvme: "hm/a5fXO3O0="
+      sha256: "6da90c5761134d8b225f0187828f9beffb9a579f886b869ca58ad362ce8a9d9e"
+      crc64nvme: "aHtwfhQsZ04="
   pypi_node:
-    version: "2026.12.09-e304d90b"
+    version: "2026.12.22-e4d4c907"
     license: NOASSERTION
     verify: pypi
     lock: pypi/node.lock
-    lock_sha256: "e304d90b14328e731d1186e83ed6659af05a5a8e2459329331d98318cdfcdbde"
+    lock_sha256: "e4d4c9072e2e37a2326615a764c06956d49353f4429e1b52ec414a38ff32b64d"
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.09-e304d90b-node.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.22-e4d4c907-node.tgz
       build: pypi_bundle
-      sha256: "73976f217c7b05747fc1a52570d3da7fa4003ebc87304b9ad4ea2e2fe95d6b7f"
-      crc64nvme: "tyG1Iqw/dFc="
+      sha256: "7f4f7403a2ffd22422cc91197beb506faf42d9a5c8b74533d0f9e52d8ed275af"
+      crc64nvme: "ZJlWMlzSgpc="
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.09-e304d90b-node.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.22-e4d4c907-node.tgz
       build: pypi_bundle
-      sha256: "73976f217c7b05747fc1a52570d3da7fa4003ebc87304b9ad4ea2e2fe95d6b7f"
-      crc64nvme: "tyG1Iqw/dFc="
+      sha256: "7f4f7403a2ffd22422cc91197beb506faf42d9a5c8b74533d0f9e52d8ed275af"
+      crc64nvme: "ZJlWMlzSgpc="
   python:
     track: "3.14.x"
     version: "3.14.11"
