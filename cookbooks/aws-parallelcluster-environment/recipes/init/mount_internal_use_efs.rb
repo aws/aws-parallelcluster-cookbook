@@ -42,6 +42,8 @@ if node['cluster']['node_type'] == 'HeadNode'
     efs_fs_id_array initial_efs_fs_id_array
     efs_encryption_in_transit_array initial_efs_encryption_array
     efs_iam_authorization_array initial_efs_iam_array
+    # Internal directories are written by root only, as with SharedStorageType: Ebs
+    mode '755'
     action :mount
     not_if { initial_shared_dir_array.empty? }
   end
@@ -104,6 +106,8 @@ efs "mount internal shared efs" do
   efs_encryption_in_transit_array internal_efs_encryption_array
   efs_iam_authorization_array internal_efs_iam_array
   efs_mount_point_array internal_efs_mount_point_array
+  # Internal directories are written by root only, as with SharedStorageType: Ebs
+  mode '755'
   action :mount
   not_if { internal_shared_dir_array.empty? }
 end
