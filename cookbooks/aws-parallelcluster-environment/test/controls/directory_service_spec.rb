@@ -72,6 +72,11 @@ control 'sssd_configured_correctly' do
     its('group') { should eq 'root' }
     its('mode') { should cmp '0755' }
     its('content') { should match /ssh-keygen -q -t ed25519/ }
+    its('content') { should match /setpriv --reuid=/ }
+  end
+
+  describe command('setpriv --version') do
+    its('exit_status') { should eq 0 }
   end
 
   pam_services = %w(sudo su sshd)
