@@ -54,6 +54,33 @@ describe 'aws-parallelcluster-slurm::finalize_compute' do
         )
       end
 
+      context "when the node is static" do
+        cached(:chef_run) do
+          runner = runner(platform: platform, version: version) do |node|
+            allow_any_instance_of(Object).to receive(:are_mount_or_unmount_required?).and_return(false)
+            allow_any_instance_of(Object).to receive(:dig).and_return(true)
+            allow_any_instance_of(Object).to receive(:is_static_node?).and_return(true)
+            RSpec::Mocks.configuration.allow_message_expectations_on_nil = true
+
+            node.override['cluster']['node_type'] = node_type
+            node.override['cluster']['cluster_name'] = cluster_name
+            node.override['cluster']['region'] = region
+            node.override['ec2']['instance_id'] = instance_id
+            node.override['cluster']['cluster_config_version'] = cluster_config_version
+            node.override['cluster']['slurm']['install_dir'] = '/opt/slurm'
+            # The ruby_block that sets the node name does not run in ChefSpec
+            node.run_state['slurm_compute_nodename'] = 'queue1-st-compute1-1'
+          end
+          runner.converge(described_recipe)
+        end
+
+        it 'resumes the node passing the node name as a single argument' do
+          is_expected.to run_execute('resume_node').with(
+            command: ['/opt/slurm/bin/scontrol', 'update', 'nodename=queue1-st-compute1-1', 'state=resume', 'reason=Node start up']
+          )
+        end
+      end
+
       context "when interaction with ddb is disabled during kitchen tests" do
         cached(:chef_run) do
           runner = runner(platform: platform, version: version) do |node|
