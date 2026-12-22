@@ -61,8 +61,8 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
                      ".s3-#{TEST_REGION}.#{TEST_AWS_DOMAIN},s3-#{TEST_REGION}.#{TEST_AWS_DOMAIN}," \
                      ".s3.dualstack.#{TEST_REGION}.#{TEST_AWS_DOMAIN},s3.dualstack.#{TEST_REGION}.#{TEST_AWS_DOMAIN}"
           expected_content = "# Proxy environment written by aws-parallelcluster-shared::setup_proxy, sourced by the build-image shell steps.\n" +
-                             %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).map { |var| "export #{var}=#{PROXY_URL}\n" }.join +
-                             "export no_proxy=#{no_proxy}\nexport NO_PROXY=#{no_proxy}\n"
+                             %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).map { |var| "export #{var}='#{PROXY_URL}'\n" }.join +
+                             "export no_proxy='#{no_proxy}'\nexport NO_PROXY='#{no_proxy}'\n"
           chef_run.ruby_block(RUBY_BLOCK_NAME).block.call
           expect(chef_run).to create_directory('/opt/parallelcluster/scripts').with_recursive(true)
           expect(chef_run).to create_template(PROXY_ENV_FILE).with(
@@ -127,6 +127,15 @@ describe 'aws-parallelcluster-shared::setup_proxy' do
               chef_run
               expect { chef_run.ruby_block(RUBY_BLOCK_NAME).block.call }
                 .to raise_error(RuntimeError, /Invalid install_http_proxy_address/)
+            end
+
+            it 'single-quotes the value in the proxy env file' do
+              quoted = "'#{proxy_value}'"
+              expect(chef_run).to render_file(PROXY_ENV_FILE).with_content { |content|
+                %w(http_proxy https_proxy HTTP_PROXY HTTPS_PROXY).each do |var|
+                  expect(content).to include("export #{var}=#{quoted}\n")
+                end
+              }
             end
           end
         end
