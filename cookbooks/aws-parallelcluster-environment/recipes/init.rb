@@ -20,6 +20,9 @@ end
 # move the default user dir out of /home if the config param is set to 'local'
 include_recipe "aws-parallelcluster-environment::config_default_user_home"
 
+# Configure the network rules of the NFS clients before mounting any shared storage
+include_recipe "aws-parallelcluster-environment::nfs_client_firewall"
+
 case node['cluster']['shared_storage_type']
 when 'efs'
   include_recipe "aws-parallelcluster-environment::mount_internal_use_efs"

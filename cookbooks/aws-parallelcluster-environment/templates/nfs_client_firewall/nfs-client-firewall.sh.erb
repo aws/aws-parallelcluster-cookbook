@@ -1,0 +1,48 @@
+#!/bin/bash
+# Copyright:: 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License"). You may not use this file except in compliance with the
+# License. A copy of the License is located at
+#
+# http://aws.amazon.com/apache2.0/
+#
+# or in the "LICENSE.txt" file accompanying this file. This file is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES
+# OR CONDITIONS OF ANY KIND, express or implied. See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Let only root and the kernel connect to NFS servers.
+# NFS mounts are made by the kernel and by root, so they are not affected.
+#
+# The owner match uses the explicit range of non-root UIDs: an inverted match (! --uid-owner 0) would also
+# match the packets of kernel sockets, which have no owner, and so block the NFS mounts.
+
+set -euo pipefail
+
+CHAIN="PARALLELCLUSTER_NFS_CLIENT"
+NON_ROOT_UIDS="1-4294967294"
+NFS_PORT="2049"
+
+function configure_chain() {
+  local cmd=$1
+
+  # Create the chain, or empty it if it already exists, so that the script can run more than once
+  if ! $cmd -w -N "${CHAIN}" 2>/dev/null; then
+    $cmd -w -F "${CHAIN}"
+  fi
+
+  $cmd -w -A "${CHAIN}" -p tcp --dport "${NFS_PORT}" -m owner --uid-owner "${NON_ROOT_UIDS}" -j REJECT --reject-with tcp-reset
+  $cmd -w -A "${CHAIN}" -p udp --dport "${NFS_PORT}" -m owner --uid-owner "${NON_ROOT_UIDS}" -j REJECT
+
+  if ! $cmd -w -C OUTPUT -j "${CHAIN}" 2>/dev/null; then
+    $cmd -w -I OUTPUT 1 -j "${CHAIN}"
+  fi
+  echo "${cmd} rules configured in chain ${CHAIN}"
+}
+
+configure_chain iptables
+
+if ip6tables -w -L OUTPUT -n >/dev/null 2>&1; then
+  configure_chain ip6tables
+else
+  echo "ip6tables is not available, IPv6 rules not configured"
+fi
