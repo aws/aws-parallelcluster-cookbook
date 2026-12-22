@@ -1,0 +1,12 @@
+[Unit]
+Description=Configure the network rules of the NFS clients
+# Do not change the rules while parallelcluster-iptables restores and saves them
+Before=parallelcluster-iptables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=<%= @script %>
+
+[Install]
+WantedBy=multi-user.target
