@@ -44,7 +44,7 @@ if [ "$CURRENT_UPDATE" != "$LAST_APPLIED" ]; then
     
     # Write checkpoint before running update
     log "Writing checkpoint file: $LOCAL_CHECKPOINT"
-    timeout $FS_TIMEOUT sh -c "echo \"$CURRENT_UPDATE\" > \"$LOCAL_CHECKPOINT\"" || {
+    printf '%s\n' "$CURRENT_UPDATE" > "$LOCAL_CHECKPOINT" || {
         log "[ERROR] Failed to write checkpoint file"
         exit 1
     }
@@ -55,7 +55,7 @@ if [ "$CURRENT_UPDATE" != "$LAST_APPLIED" ]; then
         log "Update script completed successfully"
     else
         log "[ERROR] Update script failed. Clearing checkpoint to allow retry."
-        timeout $FS_TIMEOUT sh -c "echo '' > \"$LOCAL_CHECKPOINT\"" || true
+        printf '\n' > "$LOCAL_CHECKPOINT" || true
         exit 1
     fi
 else

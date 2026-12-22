@@ -16,7 +16,7 @@ describe 'aws-parallelcluster-environment::mount_internal_use_efs' do
       cached(:node) { chef_run.node }
 
       describe 'call efs for mounting' do
-        it { is_expected.to mount_efs('mount internal shared efs') }
+        it { is_expected.to mount_efs('mount internal shared efs').with(mode: '755') }
       end
 
       context "when node type is HeadNode" do
