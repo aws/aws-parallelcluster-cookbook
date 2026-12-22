@@ -31,12 +31,9 @@ describe 'aws-parallelcluster-platform::config_check_update_systemd_service' do
               .with(mode: '0644')
           end
 
-          it 'creates the shared update path file if missing' do
-            is_expected.to create_file_if_missing(node['cluster']['update']['trigger_file'])
-              .with(content: '')
-              .with(owner: 'root')
-              .with(group: 'root')
-              .with(mode: '0644')
+          it 'does not create the shared update trigger file, which belongs to the head node' do
+            is_expected.not_to create_file_if_missing(node['cluster']['update']['trigger_file'])
+            is_expected.not_to create_file(node['cluster']['update']['trigger_file'])
           end
 
           it 'creates the local update checkpoint file if missing' do
