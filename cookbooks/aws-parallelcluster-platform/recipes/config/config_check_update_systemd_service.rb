@@ -37,14 +37,6 @@ cookbook_file '/etc/systemd/system/pcluster-check-update.timer' do
   action :create
 end
 
-file node['cluster']['update']['trigger_file'] do
-  content ''
-  owner 'root'
-  group 'root'
-  mode '0644'
-  action :create_if_missing
-end
-
 file node['cluster']['update']['checkpoint_file'] do
   content ''
   owner 'root'

@@ -159,7 +159,8 @@ main() {
 
     # Retrieve Session Token
     _log "Retrieving Session Token.."
-    session_token_request=$(/usr/bin/curl --retry 3 --max-time 5 -s -k -X GET -G "https://localhost:${ext_auth_port}" -d action=sessionToken -d requestToken="${request_token}")
+    # Pass the token through stdin with the printf builtin, so that it is not part of the arguments of any process
+    session_token_request=$(printf 'requestToken=%s' "${request_token}" | /usr/bin/curl --retry 3 --max-time 5 -s -k -X GET -G "https://localhost:${ext_auth_port}" -d action=sessionToken -d @-)
     _validate_json "${session_token_request}" "Unable to obtain the Session Token from the Amazon DCV external authenticator."
     session_token=$(echo "${session_token_request}" | jq -r .sessionToken)
     _log "Session Token obtained successfully."

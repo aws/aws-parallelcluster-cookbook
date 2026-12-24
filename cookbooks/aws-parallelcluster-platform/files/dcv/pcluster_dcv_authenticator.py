@@ -18,6 +18,7 @@ import os
 import random
 import re
 import ssl
+import stat
 import string
 
 # A nosec comment is appended to the following line in order to disable the B404 check.
@@ -116,7 +117,7 @@ class DCVAuthenticator(BaseHTTPRequestHandler):
     2. Obtain a DCV Session Token:
     - the user must create an "access file" in the AUTHORIZATION_FILE_DIR, named as the retrieved accessFile value
     - the user asks for a SessionToken (the real token to access to the DCV session)
-        - curl -X GET -G http://localhost:<port> -d action=sessionToken -d requestToken=<tr>
+        - printf 'requestToken=%s' <tr> | curl -X GET -G http://localhost:<port> -d action=sessionToken -d @-
     - the authenticator verifies the owner of the access file, the validity of the requestToken and returns
       a Session Token
     - the user can use the retrieved Session Token to connect to the DCV session.
@@ -324,7 +325,10 @@ class DCVAuthenticator(BaseHTTPRequestHandler):
         logger.info("Verifying Access File..")
         try:
             access_file_path = f"{AUTHORIZATION_FILE_DIR}/{access_file}"
-            file_details = os.stat(access_file_path)
+            # Do not follow links: the owner to verify is the one of the access file itself
+            file_details = os.lstat(access_file_path)
+            if not stat.S_ISREG(file_details.st_mode) or file_details.st_nlink != 1:
+                raise DCVAuthenticator.IncorrectRequestError("The access file is not a regular file")
             if getpwuid(file_details.st_uid).pw_name != user:
                 raise DCVAuthenticator.IncorrectRequestError("The user is not the one that created the access file")
             if datetime.utcnow() - datetime.utcfromtimestamp(file_details.st_mtime) > cls.request_token_ttl:

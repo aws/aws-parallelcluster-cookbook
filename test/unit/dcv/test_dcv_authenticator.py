@@ -14,6 +14,8 @@
 # pylint: disable=R0801
 
 import json
+import os
+import stat
 import string
 import time
 from datetime import datetime
@@ -160,9 +162,10 @@ def mock_os(mocker, user, timestamp):
     file_property.st_size = b"800"
     file_property.st_mtime = timestamp
     file_property.pw_name = user
-    file_property.st_mode = 0
+    file_property.st_mode = stat.S_IFREG | 0o644
+    file_property.st_nlink = 1
 
-    mocker.patch(AUTH_MODULE_MOCK_PATH + "os.stat", return_value=file_property)
+    mocker.patch(AUTH_MODULE_MOCK_PATH + "os.lstat", return_value=file_property)
     mocker.patch(AUTH_MODULE_MOCK_PATH + "os.remove")
     mocker.patch(AUTH_MODULE_MOCK_PATH + "getpwuid", return_value=file_property)
 
@@ -329,3 +332,38 @@ def test_get_session_token(mocker):
     assert_that(DCVAuthenticator.session_token_manager.get_token_info(session_token)[:-1]).is_equal_to(
         (user, session_id)
     )
+
+
+@pytest.mark.parametrize(
+    "file_type, accepted",
+    [("regular", True), ("symlink", False), ("hardlink", False), ("directory", False)],
+)
+def test_get_session_token_access_file_type(mocker, tmp_path, file_type, accepted):
+    """Verify that only a regular file created by the user is accepted as access file."""
+    request_token = "a" * 256
+    user = "centos"
+    access_file = tmp_path / "access_file"
+    target = tmp_path / "target"
+    target.touch()
+    if file_type == "regular":
+        access_file.touch()
+    elif file_type == "symlink":
+        access_file.symlink_to(target)
+    elif file_type == "hardlink":
+        os.link(target, access_file)
+    else:
+        access_file.mkdir()
+
+    mocker.patch(AUTH_MODULE_MOCK_PATH + "AUTHORIZATION_FILE_DIR", str(tmp_path))
+    mocker.patch(AUTH_MODULE_MOCK_PATH + "getpwuid").return_value.pw_name = user
+    mock_verify_session_existence(mocker, exists=True)
+    DCVAuthenticator.request_token_manager.add_token(
+        request_token, DCVAuthenticator.RequestTokenInfo(user, "mysession", datetime.utcnow(), "access_file")
+    )
+
+    if accepted:
+        assert_that(json.loads(DCVAuthenticator._get_session_token(request_token))).contains_key("sessionToken")
+        assert_that(access_file.exists()).is_false()
+    else:
+        with pytest.raises(DCVAuthenticator.IncorrectRequestError, match="not a regular file"):
+            DCVAuthenticator._get_session_token(request_token)

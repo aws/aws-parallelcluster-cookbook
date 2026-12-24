@@ -3,6 +3,13 @@ aws-parallelcluster-cookbook CHANGELOG
 
 This file is used to list changes made in each version of the AWS ParallelCluster cookbook.
 
+3.16.5
+------
+
+**CHANGES**
+- Allow only root and the kernel to connect to NFS servers (port 2049) from the cluster nodes. Mounted file systems are
+  not affected, but NFS clients that run as a non-root user can no longer connect.
+
 3.16.4
 ------
 
