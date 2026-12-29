@@ -21,8 +21,8 @@ use 'partial/_ubuntu_common'
 
 def dcv_sha256sum
   if arm_instance?
-    '8010ea95cfa6b11c2904e37ad50bd1d7d19040f2631eca9099a023e65aa7c65e'
+    '2038b380dd1d64d3d0a53a9503300610026b404047ad233e06c8b909b3246ebe'
   else
-    '4694071af44270952e375aceeddf402e90aaa110b2c586ae973aa3e503d907e7'
+    '13206d4b38cd8996d7332ccc92100ef14c6177f378808afbcd27b4baf33126a3'
   end
 end

@@ -19,18 +19,18 @@ default['cluster']['official_node_package'] = "#{node['cluster']['s3_url']}/para
 
 default['cluster']['pypi_dependencies_base_url'] = "#{node['cluster']['artifacts_s3_url']}/dependencies/PyPi/py#{node['cluster']['python-major-minor-version']}"
 # Bundle of each virtual environment: <pypi_dependencies_base_url>/<arch>/<version>-<type>.tgz, with its sha256 per arch.
-default['cluster']['pypi_dependencies']['cookbook']['version'] = '2026.12.09-a4a58663'
+default['cluster']['pypi_dependencies']['cookbook']['version'] = '2026.12.29-5ed20d7d'
 default['cluster']['pypi_dependencies']['cookbook']['sha256'] = {
-  'x86_64' => '7e6046536242898b4957b0e41456bc306fc8f073b1eeec828c528086004caccf',
-  'aarch64' => '4c75e599fd269e95e4fa68f1fd374f91c447d0635d3e642b95c198891790e312',
+  'x86_64' => 'f0132331d149b74254659c169e1e2e43beab7379e4ef128e7fd7a68440ef700e',
+  'aarch64' => 'ab20dabf1bdaa13300e39599e00043631fecd68b0dd6c2d51eb80712ef48dd10',
 }
-default['cluster']['pypi_dependencies']['node']['version'] = '2026.12.09-e304d90b'
+default['cluster']['pypi_dependencies']['node']['version'] = '2026.12.29-9e4e5468'
 default['cluster']['pypi_dependencies']['node']['sha256'] = {
-  'x86_64' => '73976f217c7b05747fc1a52570d3da7fa4003ebc87304b9ad4ea2e2fe95d6b7f',
-  'aarch64' => '73976f217c7b05747fc1a52570d3da7fa4003ebc87304b9ad4ea2e2fe95d6b7f',
+  'x86_64' => 'e662cbb6cfd29e182ac556520cf62b20faafabd43ec380cf4a2759728c1fa8cb',
+  'aarch64' => 'e662cbb6cfd29e182ac556520cf62b20faafabd43ec380cf4a2759728c1fa8cb',
 }
-default['cluster']['pypi_dependencies']['cfn']['version'] = '2026.12.09-af549e1f'
+default['cluster']['pypi_dependencies']['cfn']['version'] = '2026.12.29-62060253'
 default['cluster']['pypi_dependencies']['cfn']['sha256'] = {
-  'x86_64' => '59d1b951bd7fb088a6438c1786aa0ba26d5e9cb3e8ca12eed81d0929b008d47e',
-  'aarch64' => '59d1b951bd7fb088a6438c1786aa0ba26d5e9cb3e8ca12eed81d0929b008d47e',
+  'x86_64' => 'b5059651d2efe374d4a2bd02386027dbb960ab97462e19d20d46dfe6cef65d25',
+  'aarch64' => 'b5059651d2efe374d4a2bd02386027dbb960ab97462e19d20d46dfe6cef65d25',
 }

@@ -18,13 +18,13 @@ def dcv_sha256sum
     case el_string
     when "amzn2023"
       # ALINUX2023
-      "f32d25efc9e15249f2f19622d381d579c15c6fe70cffc437d91b64fc72927065"
+      "b132979e66e2c74378e72d05cd5d03b8f579be03efc609302cd97ce7c2dec43f"
     when "el8"
       # RHEL and Rocky8
-      '1cba868399eb072b5c4b38dc6280ec81bad7b5cee064a65d45375e336a985138'
+      'f413d5467a205866151cc36a96a6c501f2572bfdfc2dd5d569a2e9659341affd'
     when "el9"
       # RHEL and Rocky9
-      '29876a1df890cded7fe25bc9cf71709013c8d7952b8cf918485f92152110bd86'
+      'a00ffed838e8a455d6e7e8302aacec02325b96d9e8f14d8c6d581b22ccaa7c4d'
     else
       ''
     end
@@ -32,13 +32,13 @@ def dcv_sha256sum
     case el_string
     when "amzn2023"
       # ALINUX2023
-      "2e698abfd3b207b41dbfbbe3dc9512abac338b8ecf227bb01d53aafcd62ea855"
+      "5e4c2a057371f2ad450f3790a778a3117bc419f4c06b65223a5790e74bc56c7c"
     when "el8"
       # RHEL and Rocky8
-      '2e09c2126d77b9726f02abb4655dce982c6ef29089de4f488e939747645ddf16'
+      'a09dc9de0e6417a447f973e377c83f4a68b43710cbcaaa8ff1170ad462266ac7'
     when "el9"
       # RHEL and Rocky9
-      '8429668d63dc86f668c8f53f8b681c381e9948ec0dd067a29d3dd843576cc593'
+      '5e209ffa1c913d47325a534a86f5cbed905d0e639def6cf3ec83a164fb892f26'
     else
       ''
     end

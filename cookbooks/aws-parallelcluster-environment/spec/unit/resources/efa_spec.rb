@@ -2,8 +2,8 @@ require 'spec_helper'
 
 # parallelcluster default source dir defined in attributes
 source_dir = '/opt/parallelcluster/sources'
-efa_version = '1.52.0'
-efa_checksum = 'e44af72a7916c0f2820393985d45ce9f791598a37c3b19d0dcdea7a22981b569'
+efa_version = '1.52.1'
+efa_checksum = '06c2a2d29bdbb565d82b324018ffc726539f363d742d2efbbaee3f4068f79c72'
 
 class ConvergeEfa
   def self.setup(chef_run, efa_version: nil, efa_checksum: nil)

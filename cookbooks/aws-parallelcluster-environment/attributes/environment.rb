@@ -85,8 +85,8 @@ default['cluster']['internal_initial_shared_dir'] = "#{node['cluster']['base_dir
 
 default['cluster']['head_node_private_ip'] = nil
 
-default['cluster']['efa']['version'] = '1.52.0'
-default['cluster']['efa']['sha256'] = 'e44af72a7916c0f2820393985d45ce9f791598a37c3b19d0dcdea7a22981b569'
+default['cluster']['efa']['version'] = '1.52.1'
+default['cluster']['efa']['sha256'] = '06c2a2d29bdbb565d82b324018ffc726539f363d742d2efbbaee3f4068f79c72'
 
 # efs-utils version: repos track the newest release within this major; ADC (us-iso)
 # builds this exact version from the S3 source tarball.

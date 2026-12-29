@@ -12,8 +12,8 @@ end
 
 describe 'pypi_dependencies' do
   cached(:destination) { '/opt/parallelcluster/cookbook-dependencies.tgz' }
-  cached(:package_file) { 'x86_64/2026.12.09-a4a58663-cookbook.tgz' }
-  cached(:sha256) { '7e6046536242898b4957b0e41456bc306fc8f073b1eeec828c528086004caccf' }
+  cached(:package_file) { 'x86_64/2026.12.29-5ed20d7d-cookbook.tgz' }
+  cached(:sha256) { 'f0132331d149b74254659c169e1e2e43beab7379e4ef128e7fd7a68440ef700e' }
   cached(:region) { 'eu-west-1' }
   cached(:artifacts_s3_url) { 'https://eu-west-1-bucket.example.com/archives' }
 
@@ -76,8 +76,8 @@ describe 'pypi_dependencies' do
 
     it 'downloads the bundle of the architecture with its sha256' do
       is_expected.to create_if_missing_remote_file(destination).with(
-        source: ["#{artifacts_s3_url}/dependencies/PyPi/py3.14/aarch64/2026.12.09-e304d90b-node.tgz"],
-        checksum: '73976f217c7b05747fc1a52570d3da7fa4003ebc87304b9ad4ea2e2fe95d6b7f'
+        source: ["#{artifacts_s3_url}/dependencies/PyPi/py3.14/aarch64/2026.12.29-9e4e5468-node.tgz"],
+        checksum: 'e662cbb6cfd29e182ac556520cf62b20faafabd43ec380cf4a2759728c1fa8cb'
       )
     end
   end

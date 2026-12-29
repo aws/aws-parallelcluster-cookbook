@@ -13,8 +13,8 @@ default["cluster"]["scheduler_compute_resource_name"] = nil
 default['cluster']['enable_nss_slurm'] = node['cluster']['directory_service']['enabled']
 
 # PMIX Version and Checksum
-default['cluster']['pmix']['version'] = '5.0.11'
-default['cluster']['pmix']['sha256'] = '11d91183c4fd77117d9e7f186a1f4fde182895314b18fc5783fee7e2e5595e88'
+default['cluster']['pmix']['version'] = '5.0.12'
+default['cluster']['pmix']['sha256'] = '20222c5b749d9d8a85884d9cc63210089a94b2c1f4d47fa6941f022f3cfc07dc'
 default['cluster']['pmix']['base_url'] = "#{node['cluster']['artifacts_s3_url']}/dependencies/pmix"
 
 # Slurmdbd
