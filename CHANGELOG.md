@@ -13,6 +13,9 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   override its version and files, e.g.
   `{"cluster": {"efa": {"version": "1.52.0", "files": [{"download_url": "..."}]}}}`.
 
+**BUG FIXES**
+- Remove `/etc/hostname` in the AMI cleanup, so that instances launched from ParallelCluster AMIs do not boot with the hostname of the instance that built the AMI.
+
 3.16.4
 ------
 

@@ -13,4 +13,9 @@ describe 'aws-parallelcluster-platform::ami_cleanup' do
       .with(group: 'root')
       .with(mode: '0755')
   end
+
+  it 'Removes /etc/hostname, so that new instances do not boot with the build instance hostname' do
+    is_expected.to render_file('/usr/local/sbin/ami_cleanup.sh')
+      .with_content(%r{^rm -f /etc/hostname$})
+  end
 end
