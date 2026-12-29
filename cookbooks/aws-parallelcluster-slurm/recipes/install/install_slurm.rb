@@ -24,8 +24,8 @@ slurm_commit = node['cluster']['slurm']['commit']
 slurm_branch = node['cluster']['slurm']['branch']
 slurm_dev_ref = slurm_commit.empty? ? slurm_branch : slurm_commit
 if slurm_dev_ref.empty?
-  # The SchedMD release tarball of the version, e.g. slurm-25.11.9.tar.bz2 for 25-11-9-1. Its sources go to the
-  # directory the GitHub tag archive used (slurm-slurm-25-11-9-1), where tools such as the in-place Slurm upgrade
+  # The SchedMD release tarball of the version, e.g. slurm-25.11.10.tar.bz2 for 25-11-10-1. Its sources go to the
+  # directory the GitHub tag archive used (slurm-slurm-25-11-10-1), where tools such as the in-place Slurm upgrade
   # script look for them.
   slurm_tar_name = "slurm-#{slurm_version.split('-').first(3).join('.')}.tar.bz2"
   slurm_source_dir = "slurm-slurm-#{slurm_version}"

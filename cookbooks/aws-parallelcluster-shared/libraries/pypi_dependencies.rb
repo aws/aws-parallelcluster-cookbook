@@ -12,7 +12,7 @@
 # limitations under the License.
 
 # File of the bundle of Python wheels of the given virtualenv type (cookbook, node, cfn) for this architecture,
-# relative to pypi_dependencies_base_url, e.g. x86_64/2026.12.09-a4a58663-cookbook.tgz.
+# relative to pypi_dependencies_base_url, e.g. x86_64/2026.12.29-5ed20d7d-cookbook.tgz.
 def pypi_dependencies_file(dependency_type)
   "#{node['kernel']['machine']}/#{node['cluster']['pypi_dependencies'][dependency_type]['version']}-#{dependency_type}.tgz"
 end
