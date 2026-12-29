@@ -22,8 +22,14 @@ def efs_repo_base_url
   "#{efs_domain}/repo/rpm/redhat/#{node['platform_version'].to_i}.*"
 end
 
+# RHEL in ADC is pinned to 3.1.3, because it is the latest version that builds with Rust 1.91.1 (3.2.0+ need 1.94.1+),
+# shipped in the latest RHEL AMIs in ADC.
+def _efs_utils_adc_version
+  platform?('redhat') ? '3.1.3' : _efs_utils_version
+end
+
 def efs_adc_tarball
-  "efs-utils-v#{_efs_utils_version.tr('.', '-')}-1.tar.gz"
+  "efs-utils-v#{_efs_utils_adc_version.tr('.', '-')}-1.tar.gz"
 end
 
 def efs_adc_tarball_url
@@ -102,6 +108,9 @@ action :install_efs_utils_from_s3 do
   bash "install amazon-efs-utils from S3 tarball" do
     user 'root'
     cwd node['cluster']['sources_dir']
+    # Image Builder runs components through the SSM agent, which does not set HOME.
+    # The aws-lc-sys build runs `go run`, which needs HOME to locate the Go module cache.
+    environment('HOME' => '/root')
     code <<-EFSUTILSINSTALL
       set -e
       rm -rf efs-utils

@@ -17,6 +17,7 @@ provides :install_packages, platform: 'amazon' do |node|
 end
 
 use 'partial/_install_packages_common.rb'
+use 'partial/_install_packages_redhat_based.rb'
 
 action :install do
   package new_resource.packages do

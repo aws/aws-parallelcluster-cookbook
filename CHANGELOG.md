@@ -6,6 +6,16 @@ This file is used to list changes made in each version of the AWS ParallelCluste
 3.17.0
 ------
 
+**CHANGES**
+- Read every third-party dependency (versions, file names and URLs) from
+  `cookbooks/aws-parallelcluster-shared/files/dependencies.yaml`. Each dependency is an entry under `cluster.<name>`
+  (e.g. `cluster.efa`, `cluster.cuda`). To install another version through `DevSettings/Cookbook/ExtraChefAttributes`,
+  override its version and files, e.g.
+  `{"cluster": {"efa": {"version": "1.52.0", "files": [{"download_url": "..."}]}}}`.
+
+3.16.4
+------
+
 **ENHANCEMENTS**
 - Add `pcluster-diag` checks reporting the history of cluster updates and of compute fleet status changes, and warning
   when the latest cluster update did not complete.
@@ -17,24 +27,42 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   (launch templates, security groups, subnets and their routing, IAM roles and policies, custom action scripts,
   existing shared storage), warning about the ones the credentials do not allow reading.
 - Apply the permissions configured with `SharedStorage/MountDirPermissions` to the mount directory of each shared
-  storage, or leave the permissions of the file system unchanged when `SetPermissions` is `false`.
+  storage.
 
 **CHANGES**
-- Read every third-party dependency (versions, file names and URLs) from
-  `cookbooks/aws-parallelcluster-shared/files/dependencies.yaml`. Each dependency is an entry under `cluster.<name>`
-  (e.g. `cluster.efa`, `cluster.cuda`). To install another version through `DevSettings/Cookbook/ExtraChefAttributes`,
-  override its version and files, e.g.
-  `{"cluster": {"efa": {"version": "1.52.0", "files": [{"download_url": "..."}]}}}`.
 - Run the GPU health check only on the GPUs allocated to the job, to avoid interfering with other jobs on the node,
   and run the checks of concurrent jobs at the same time instead of skipping them. Concurrent checks require the
   `nvidia-dcgm` service not to be running.
+- Upgrade EFA installer to 1.52.0 (from 1.51.0).
+  - Efa-driver: efa-3.4.0
+  - Efa-config: efa-config-1.18-1
+  - Efa-profile: efa-profile-1.7-1
+  - Libfabric-aws: libfabric-aws-2.7.0amzn4.0-1
+  - Rdma-core: rdma-core-65.0-1
+  - Open MPI: openmpi40-aws-4.1.8-1 and openmpi50-aws-5.0.11-11
+- Upgrade NVIDIA driver, Fabric Manager, and IMEX to version 595.112.13 (from 595.112.07).
+- Upgrade DCGM to version 4.6.1 (from 4.6.0).
+- Upgrade Intel MPI to version 2021.19.2.17 (from 2021.18.0.749).
+- Upgrade the Python version used by the virtual environments in the AMIs to 3.14.11 (from 3.14.10).
+- Upgrade amazon-efs-utils to version 3.4.0 (from 3.3.5), except for RHEL in us-iso regions where it stays at 3.1.3.
+- Upgrade Slurm to version 25.11.9 (from 25.11.8).
+- Upgrade the Python packages of the virtual environments in the AMIs.
+  - boto3 and botocore: 1.44.21 (from 1.43.123)
+  - certifi: 2026.11.20 (from 2026.10.23)
+  - charset-normalizer: 3.5.3 (from 3.5.2)
+  - click: 8.5.1 (from 8.5.0)
+  - idna: 3.21 (from 3.20)
+  - PyYAML: 6.0.4 (from 6.0.3)
+  - docutils: 0.23.1 (from 0.23)
+
 **BUG FIXES**
 - Fix the permissions of `/home` on a shared storage being reset after mounting it, ensuring that it is set to 755
   by default.
 - Fix the custom action executor logging the session token and the access key id of the node credentials, as part of
   the signed requests used to download custom action scripts from S3.
-- Fix `pcluster build-image` in isolated subnets with `install_http_proxy_address` by configuring the proxy in a new
-  `aws-parallelcluster-entrypoints::pre_install` recipe, run before the ParallelCluster build component installs packages.
+- Fix the download of the CUDA installer when the CUDA version is set to 13.4 or later.
+- Fix `pcluster build-image` failure in isolated subnets with `install_http_proxy_address`, where the ParallelCluster
+  build component installed packages without the proxy.
 
 3.16.3
 ------

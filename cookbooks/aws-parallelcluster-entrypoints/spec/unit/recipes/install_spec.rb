@@ -49,6 +49,10 @@ describe 'aws-parallelcluster-entrypoints::install' do
           chef_run
           expect(@included_recipes).to be_empty
         end
+
+        it "removes the kernel pin set by pre_install" do
+          is_expected.to unpin_build_image_kernel('unpin')
+        end
       end
 
       context "when ami is not bootstrapped" do
@@ -64,6 +68,11 @@ describe 'aws-parallelcluster-entrypoints::install' do
           expect(@included_recipes).to include(remount_tmp_noexec_recipe)
         end
 
+        it "removes the kernel pin set by pre_install last" do
+          is_expected.to unpin_build_image_kernel('unpin')
+          expect(chef_run.resource_collection.to_a.last.to_s).to eq('build_image_kernel[unpin]')
+        end
+
         context "when install_http_proxy_address is set" do
           cached(:chef_run) do
             runner = runner(platform: platform, version: version) do |node|
@@ -76,6 +85,20 @@ describe 'aws-parallelcluster-entrypoints::install' do
           it "includes setup_proxy recipe" do
             chef_run
             expect(@included_recipes).to include(setup_proxy_recipe)
+          end
+        end
+      end
+
+      [true, false].each do |ami_bootstrapped|
+        context "when ami_bootstrapped is #{ami_bootstrapped}" do
+          cached(:chef_run) do
+            runner(platform: platform, version: version) do |node|
+              node.override['conditions']['ami_bootstrapped'] = ami_bootstrapped
+            end.converge(described_recipe)
+          end
+
+          it 'logs the kernel version' do
+            expect(chef_run).to write_log('kernel version')
           end
         end
       end

@@ -39,3 +39,39 @@ action :setup do
   action_install_extras
   action_install_base_packages
 end
+
+# Run only by build-image (aws-parallelcluster-entrypoints::pre_install), before the reboot
+action :install_build_image_prerequisites do
+  prepare_build_image_prerequisites
+
+  robust_package 'build image prerequisites' do
+    packages build_image_prerequisites
+  end
+end
+
+# Run only by build-image, from aws-parallelcluster-entrypoints::pre_install
+# Fails on a missing ca-certificates, as the build needs the CA bundle for HTTPS downloads (e.g. FSx for Lustre):
+# the package resource would install it instead.
+action :upgrade_ca_certificates do
+  raise 'ca-certificates is not installed: the ParentImage must provide it' unless package_installed?('ca-certificates')
+
+  refresh_package_index
+
+  package 'ca-certificates' do
+    action :upgrade
+    retries 10
+    retry_delay 5
+  end
+end
+
+action_class do
+  # Platform specific refresh of the package index before the ca-certificates upgrade
+  def refresh_package_index; end
+
+  # Platform specific steps run before the installation of the build image prerequisites
+  def prepare_build_image_prerequisites; end
+
+  def build_image_prerequisites
+    %w(wget jq)
+  end
+end

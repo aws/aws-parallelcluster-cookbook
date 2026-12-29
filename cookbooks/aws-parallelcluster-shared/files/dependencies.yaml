@@ -605,7 +605,7 @@ dependencies:
       sha256: "467b9e30fd0979ee301065e70f637d525c28193449e1b13fbcb1b1fab3ad224f"
       crc64nvme: "w+dOxIePdJ8="
   intel_mpi:
-    track: "latest"
+    track: "2021.19.2.17"
     version: "2021.19.2.17"
     license: LicenseRef-Intel-Simplified-Software-License
     verify: none

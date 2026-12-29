@@ -20,6 +20,25 @@ default_action :setup
 
 use 'partial/_install_packages_common.rb'
 
+action_class do
+  def prepare_build_image_prerequisites
+    execute 'apt-get clean'
+
+    apt_update 'build_image_prerequisites' do
+      action :update
+    end
+  end
+
+  def build_image_prerequisites
+    %w(build-essential wget jq)
+  end
+
+  # Skipped if the index was just refreshed, e.g. by build_image_kernel
+  def refresh_package_index
+    apt_update 'ca_certificates'
+  end
+end
+
 def default_packages
   # environment-modules required by EFA, Intel MPI and ARM PL
   # iptables needed for IMDS setup; bzip2 to extract the Slurm release tarball (.tar.bz2)
