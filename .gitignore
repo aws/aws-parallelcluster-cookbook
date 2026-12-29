@@ -38,3 +38,6 @@ report.html
 .DS_Store
 
 .kiro/specs/
+.claude/logs
+.claude/settings.local.json
+.worktrees
