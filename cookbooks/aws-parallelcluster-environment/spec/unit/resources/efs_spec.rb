@@ -135,23 +135,61 @@ describe 'efs:install_utils' do
     end
   end
 
-  # Amazon Linux 2023: amazon-efs-utils ships in the OS repo (no EFS repo added).
+  # Amazon Linux 2023: the OS repo does not have all the releases of a major, so use the EFS repo.
   context "on amazon2023" do
-    cached(:chef_run) do
-      mock_already_installed(false)
-      runner = runner(platform: 'amazon', version: '2023', step_into: ['efs']) do |node|
-        node.override['cluster']['efs']['version'] = utils_version
+    context "utils package not yet installed" do
+      cached(:chef_run) do
+        mock_already_installed(false)
+        runner = runner(platform: 'amazon', version: '2023', step_into: ['efs']) do |node|
+          node.override['cluster']['efs']['version'] = utils_version
+        end
+        ConvergeEfs.install_utils(runner)
       end
-      ConvergeEfs.install_utils(runner)
+
+      it 'does not leave the EFS repository on the node' do
+        is_expected.not_to create_yum_repository('efs-utils')
+      end
+
+      it 'installs the newest amazon-efs-utils within the tracked major from the EFS repo, verifying the signatures' do
+        is_expected.to run_execute('install amazon-efs-utils')
+          .with(command: "dnf install -y --repofrompath=efs-utils,#{efs_domain}/repo/rpm/amazon/2023 " \
+                         "--setopt=efs-utils.priority=1 --setopt=efs-utils.gpgcheck=1 --setopt=efs-utils.repo_gpgcheck=1 " \
+                         "--setopt=efs-utils.gpgkey=#{efs_domain}/efs-utils-armored.gpg " \
+                         "'amazon-efs-utils < #{utils_major + 1}'")
+          .with(retries: 3)
+          .with(retry_delay: 5)
+      end
     end
 
-    it 'does not add an EFS repository' do
-      is_expected.not_to create_yum_repository('efs-utils')
+    context "utils package already installed" do
+      cached(:chef_run) do
+        mock_already_installed(true)
+        runner = runner(platform: 'amazon', version: '2023', step_into: ['efs']) do |node|
+          node.override['cluster']['efs']['version'] = utils_version
+        end
+        ConvergeEfs.install_utils(runner)
+      end
+
+      it 'does not install the package' do
+        is_expected.not_to run_execute('install amazon-efs-utils')
+      end
     end
 
-    it 'installs the newest amazon-efs-utils within the tracked major from the OS repo' do
-      is_expected.to run_execute('install amazon-efs-utils')
-        .with(command: "dnf install -y 'amazon-efs-utils < #{utils_major + 1}'")
+    # ADC (us-iso) can't reach the EFS repo.
+    context "in an ADC (us-iso) region" do
+      cached(:chef_run) do
+        mock_already_installed(false)
+        allow_any_instance_of(Object).to receive(:aws_region).and_return('us-iso-test-1')
+        runner = runner(platform: 'amazon', version: '2023', step_into: ['efs']) do |node|
+          node.override['cluster']['efs']['version'] = utils_version
+        end
+        ConvergeEfs.install_utils(runner)
+      end
+
+      it 'installs the newest amazon-efs-utils within the tracked major from the OS repo' do
+        is_expected.to run_execute('install amazon-efs-utils')
+          .with(command: "dnf install -y 'amazon-efs-utils < #{utils_major + 1}'")
+      end
     end
   end
 

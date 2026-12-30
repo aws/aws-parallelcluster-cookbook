@@ -24,7 +24,30 @@ action :install_utils do
 
   return if already_installed?
 
-  # amazon-efs-utils ships in the OS repo (no EFS repo needed).
-  action_install_efs_utils_within_major
+  # ADC (us-iso*) can't reach the EFS repo, so there we use the OS repo.
+  if aws_region.start_with?("us-iso")
+    action_install_efs_utils_within_major
+  else
+    action_install_efs_utils_from_efs_repo
+  end
   action_increase_poll_interval
+end
+
+# The OS repo doesn't have all the releases of a major (e.g. it has no 3.4.0), so install from the EFS repo.
+# The repo is used only by this command and is not left on the node. It needs a higher priority than the OS repo,
+# otherwise dnf ignores its package.
+action :install_efs_utils_from_efs_repo do
+  dnf_options = [
+    "--repofrompath=efs-utils,#{efs_domain}/repo/rpm/amazon/2023",
+    "--setopt=efs-utils.priority=1",
+    "--setopt=efs-utils.gpgcheck=1",
+    "--setopt=efs-utils.repo_gpgcheck=1",
+    "--setopt=efs-utils.gpgkey=#{efs_domain}/efs-utils-armored.gpg",
+  ].join(' ')
+
+  execute "install amazon-efs-utils" do
+    command "dnf install -y #{dnf_options} 'amazon-efs-utils < #{_efs_utils_major + 1}'"
+    retries 3
+    retry_delay 5
+  end
 end
