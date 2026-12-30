@@ -11,7 +11,9 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   not affected, but NFS clients that run as a non-root user can no longer connect.
 - Generate the SSH keys of directory service users with the identity of the user rather than root.
 - Harden the authentication of DCV sessions.
-- Upgrade Slurm to version 25.11.10 (from 25.11.9).
+- Upgrade Slurm to version 25.11.10 (from 25.11.9) to address CVE-2026-137130, CVE-2026-137132, CVE-2026-137133,
+  CVE-2026-137134, CVE-2026-142530, CVE-2026-142536, CVE-2026-142537, CVE-2026-142538, CVE-2026-142539, CVE-2026-147766,
+  CVE-2026-147767, CVE-2026-147770 and CVE-2026-147771.
 - Upgrade PMIx to version 5.0.12 (from 5.0.11).
 - Upgrade EFA installer to 1.52.1 (from 1.52.0).
   - Efa-driver: efa-3.4.0
@@ -31,9 +33,11 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   - docutils: 0.23.2 (from 0.23.1)
   - idna: 3.22 (from 3.21)
   - python-dateutil: 4.0.0 (from 2.9.0.post0)
-  - PyYAML: 6.0.5 (from 6.0.4)
+  - PyYAML: 6.0.5 (from 6.0.4) to address CVE-2026-142207
+  - rpds-py: 2026.12.2 (from 2026.9.1)
   - s3transfer: 0.19.5 (from 0.19.3)
-  - urllib3: 2.8.1 (from 2.8.0)
+  - tzdata: 2026.6 (new dependency of python-dateutil, which no longer requires six)
+  - urllib3: 2.8.1 (from 2.8.0) to address CVE-2026-141412, CVE-2026-141413, CVE-2026-141414 and CVE-2026-141415
 
 3.16.4
 ------
