@@ -13,6 +13,42 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   override its version and files, e.g.
   `{"cluster": {"efa": {"version": "1.52.0", "files": [{"download_url": "..."}]}}}`.
 
+3.16.5
+------
+
+**CHANGES**
+- Allow only root and the kernel to connect to NFS servers (port 2049) from the cluster nodes. Mounted file systems are
+  not affected, but NFS clients that run as a non-root user can no longer connect.
+- Generate the SSH keys of directory service users with the identity of the user rather than root.
+- Harden the authentication of DCV sessions.
+- Upgrade Slurm to version 25.11.10 (from 25.11.9) to address CVE-2026-137130, CVE-2026-137132, CVE-2026-137133,
+  CVE-2026-137134, CVE-2026-142530, CVE-2026-142536, CVE-2026-142537, CVE-2026-142538, CVE-2026-142539, CVE-2026-147766,
+  CVE-2026-147767, CVE-2026-147770 and CVE-2026-147771.
+- Upgrade PMIx to version 5.0.12 (from 5.0.11).
+- Upgrade EFA installer to 1.52.1 (from 1.52.0).
+  - Efa-driver: efa-3.4.0
+  - Efa-config: efa-config-1.18-1
+  - Efa-profile: efa-profile-1.7-1
+  - Libfabric-aws: libfabric-aws-2.7.0amzn4.0-1
+  - Rdma-core: rdma-core-65.0-1
+  - Open MPI: openmpi40-aws-4.1.8-1 and openmpi50-aws-5.0.11-11
+- Upgrade Amazon DCV to version 2026.0-26285 (from 2026.0-25174).
+  - server: `2026.0.26285-1`
+  - xdcv: `2026.0.718-1`
+  - gl: `2026.0.1129-1`
+  - web_viewer: `2026.0.26285-1`
+- Upgrade stunnel to version 5.83 (from 5.82).
+- Upgrade the Python packages of the virtual environments in the AMIs.
+  - boto3 and botocore: 1.45.9 (from 1.44.21)
+  - docutils: 0.23.2 (from 0.23.1)
+  - idna: 3.22 (from 3.21)
+  - python-dateutil: 4.0.0 (from 2.9.0.post0)
+  - PyYAML: 6.0.5 (from 6.0.4) to address CVE-2026-142207
+  - rpds-py: 2026.12.2 (from 2026.9.1)
+  - s3transfer: 0.19.5 (from 0.19.3)
+  - tzdata: 2026.6 (new dependency of python-dateutil, which no longer requires six)
+  - urllib3: 2.8.1 (from 2.8.0) to address CVE-2026-141412, CVE-2026-141413, CVE-2026-141414 and CVE-2026-141415
+
 3.16.4
 ------
 
