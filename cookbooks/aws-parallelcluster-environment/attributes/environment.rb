@@ -25,6 +25,9 @@ default['cluster']['head_node_imds_secured'] = 'true'
 default['cluster']['head_node_imds_allowed_users'] = ['root', node['cluster']['cluster_admin_user'], node['cluster']['cluster_user'] ]
 default['cluster']['head_node_imds_allowed_users'].append('dcv') if (node['cluster']['dcv_enabled'] == 'head_node' || node['cluster']['dcv_enabled'] == 'login_node') && dcv_installed?
 
+# NFS client network rules: only root and the kernel connect to the NFS port
+default['cluster']['nfs_client_firewall']['enabled'] = 'true'
+
 # ParallelCluster internal variables to configure active directory service
 default['cluster']["directory_service"]["domain_name"] = nil
 default['cluster']["directory_service"]["domain_addr"] = nil

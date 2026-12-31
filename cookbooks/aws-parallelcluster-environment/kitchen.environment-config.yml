@@ -539,6 +539,18 @@ suites:
         scheduler: slurm
         head_node_imds_secured: 'true'
         head_node_imds_allowed_users: [ 'root', 'nobody' ]
+  - name: nfs_client_firewall
+    run_list:
+      - recipe[aws-parallelcluster-tests::setup]
+      - recipe[aws-parallelcluster-environment::nfs_client_firewall]
+    verifier:
+      controls:
+        - /nfs_client_firewall_configured/
+    attributes:
+      dependencies:
+        - 'resource:package { "package_name": "iptables" }'
+      cluster:
+        node_type: ComputeFleet
   - name: mount_shared_compute
     run_list:
       - recipe[aws-parallelcluster-tests::setup]
