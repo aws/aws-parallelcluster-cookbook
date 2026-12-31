@@ -56,6 +56,18 @@ control 'tag:config_imds_access_can_be_changed_for_a_user' do
     its('stdout') { should match /^ALLOW_AFTER_DENY=0$/ }
     its('stdout') { should match /^UNSET=7$/ }
   end
+
+  # The last command restores the rules of the allowed users
+  describe bash(<<~SCRIPT) do
+    #{imds_access_script} --allow #{user} > /dev/null
+    #{imds_access_script} --flush > /dev/null
+    echo "IPV4_RULES=$(iptables -S PARALLELCLUSTER_IMDS | grep -c '^-A')"
+    echo "IPV6_RULES=$(ip6tables -S PARALLELCLUSTER_IMDS | grep -c '^-A')"
+    #{imds_access_script} --allow #{node['cluster']['head_node_imds_allowed_users'].join(',')} > /dev/null
+  SCRIPT
+    its('stdout') { should match /^IPV4_RULES=0$/ }
+    its('stdout') { should match /^IPV6_RULES=0$/ }
+  end
 end
 
 control 'tag:config_parallelcluster-iptables_correctly_configured' do

@@ -163,7 +163,7 @@ main() {
     if [[ $flush == "true" ]]; then
       $iptables_command --flush $PARALLELCLUSTER_CHAIN
       info "ParallelCluster chain flushed"
-      exit 0
+      continue
     fi
 
     # Delete rule: ACCEPT/REJECT user, for every user to unset
