@@ -88,9 +88,9 @@ function iptables_add() {
 
   # Remove opposite rules
   if [[ $jump == "ACCEPT" ]]; then
-    iptables_delete $iptables_command $destination "REJECT" $user
+    iptables_delete $iptables_command $chain $destination "REJECT" $user
   elif [[ $jump == "REJECT" ]]; then
-    iptables_delete $iptables_command $destination "ACCEPT" $user
+    iptables_delete $iptables_command $chain $destination "ACCEPT" $user
   fi
 
   # Build iptables add command
