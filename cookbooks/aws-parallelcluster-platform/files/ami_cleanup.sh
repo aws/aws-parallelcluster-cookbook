@@ -8,6 +8,9 @@ cloud-init clean -s
 rm -rf /var/tmp/* /tmp/*
 rm -rf /opt/parallelcluster/tmp/*
 rm -rf /etc/ssh/ssh_host_*
+# /etc/hostname holds the name of the build instance, and new instances would boot with it.
+# Without the file there is no static hostname: systemd uses its fallback name until cloud-init sets the instance one.
+rm -f /etc/hostname
 rm -f /etc/udev/rules.d/70-persistent-net.rules
 grep -l "Created by cloud-init on instance boot automatically" /etc/sysconfig/network-scripts/ifcfg-* | xargs rm -f
 rm -rf /var/crash/*

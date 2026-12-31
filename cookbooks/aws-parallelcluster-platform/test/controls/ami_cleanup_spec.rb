@@ -20,3 +20,11 @@ control 'tag:install_ami_cleanup_file_created' do
     its('content') { should_not be_empty }
   end
 end
+
+control 'tag:install_ami_cleanup_removes_hostname' do
+  title 'Check that ami_cleanup.sh removes /etc/hostname, so that new instances do not boot with the build instance hostname'
+
+  describe file("/usr/local/sbin/ami_cleanup.sh") do
+    its('content') { should match %r{^rm -f /etc/hostname$} }
+  end
+end
