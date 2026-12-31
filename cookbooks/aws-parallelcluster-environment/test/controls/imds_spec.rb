@@ -31,6 +31,45 @@ control 'tag:config_only_allowed_users_can_access_imds' do
   end
 end
 
+control 'tag:config_imds_access_can_be_changed_for_a_user' do
+  only_if do
+    (instance.head_node? || instance.login_node?) && node['cluster']['head_node_imds_secured'] == 'true' &&
+      !os_properties.on_docker?
+  end
+
+  imds_access_script = "#{node['cluster']['scripts_dir']}/imds/imds-access.sh"
+  # A system user that is not in the allowed users
+  user = 'daemon'
+
+  describe bash(<<~SCRIPT) do
+    get_token() {
+      sudo -u #{user} curl -s -o /dev/null -m 5 -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' -X PUT 'http://169.254.169.254/latest/api/token'
+      echo "$1=$?"
+    }
+    #{imds_access_script} --allow #{user} > /dev/null; get_token ALLOW
+    #{imds_access_script} --deny #{user} > /dev/null; get_token DENY
+    #{imds_access_script} --allow #{user} > /dev/null; get_token ALLOW_AFTER_DENY
+    #{imds_access_script} --unset #{user} > /dev/null; get_token UNSET
+  SCRIPT
+    its('stdout') { should match /^ALLOW=0$/ }
+    its('stdout') { should match /^DENY=7$/ }
+    its('stdout') { should match /^ALLOW_AFTER_DENY=0$/ }
+    its('stdout') { should match /^UNSET=7$/ }
+  end
+
+  # The last command restores the rules of the allowed users
+  describe bash(<<~SCRIPT) do
+    #{imds_access_script} --allow #{user} > /dev/null
+    #{imds_access_script} --flush > /dev/null
+    echo "IPV4_RULES=$(iptables -S PARALLELCLUSTER_IMDS | grep -c '^-A')"
+    echo "IPV6_RULES=$(ip6tables -S PARALLELCLUSTER_IMDS | grep -c '^-A')"
+    #{imds_access_script} --allow #{node['cluster']['head_node_imds_allowed_users'].join(',')} > /dev/null
+  SCRIPT
+    its('stdout') { should match /^IPV4_RULES=0$/ }
+    its('stdout') { should match /^IPV6_RULES=0$/ }
+  end
+end
+
 control 'tag:config_parallelcluster-iptables_correctly_configured' do
   only_if { (instance.head_node? || instance.login_node?) && !os_properties.on_docker? }
 

@@ -13,6 +13,10 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   override its version and files, e.g.
   `{"cluster": {"efa": {"version": "1.52.0", "files": [{"download_url": "..."}]}}}`.
 
+**BUG FIXES**
+- Fix the `--allow` and `--deny` options of `imds-access.sh`, which used to have no effect on a user whose IMDS
+  access was previously set with the other option.
+
 3.16.4
 ------
 

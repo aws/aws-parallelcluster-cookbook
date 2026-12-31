@@ -514,6 +514,7 @@ suites:
     verifier:
       controls:
         - /only_allowed_users_can_access_imds/
+        - /imds_access_can_be_changed_for_a_user/
         - /iptables_correctly_configured/
     attributes:
       dependencies:
@@ -530,6 +531,7 @@ suites:
     verifier:
       controls:
         - /only_allowed_users_can_access_imds/
+        - /imds_access_can_be_changed_for_a_user/
         - /iptables_correctly_configured/
     attributes:
       dependencies:
