@@ -27,7 +27,8 @@ function run_cookbook_recipes() {
           touch /etc/chef/ohai/hints/ec2.json
           jq -s ".[0] * .[1]" <%= @exec_tmp_dir %>/dna.json <%= @exec_tmp_dir %>/extra.json > /etc/chef/dna.json || ( echo "jq not installed"; cp <%= @exec_tmp_dir %>/dna.json /etc/chef/dna.json )
           cd /etc/chef
-          cinc-client --local-mode --config /etc/chef/client.rb --log_level info --logfile /var/log/chef-client.log --force-formatter --no-color --chef-zero-port 8889 --json-attributes /etc/chef/dna.json --override-runlist aws-parallelcluster-entrypoints::update && /opt/parallelcluster/scripts/fetch_and_run -postupdate
+          cinc-client --local-mode --config /etc/chef/client.rb --log_level info --logfile /var/log/chef-client.log --force-formatter --no-color --chef-zero-port 8889 --json-attributes /etc/chef/dna.json --override-runlist aws-parallelcluster-entrypoints::update
+          /opt/parallelcluster/scripts/fetch_and_run -postupdate
 
         fi
 

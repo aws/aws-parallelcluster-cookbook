@@ -6,6 +6,9 @@ This file is used to list changes made in each version of the AWS ParallelCluste
 3.17.0
 ------
 
+**BUG FIXES**
+- Fix a bug masking update recipe failures on compute and login nodes, which prevented the node from retrying the update and made the cluster update fail.
+
 **CHANGES**
 - Read every third-party dependency (versions, file names and URLs) from
   `cookbooks/aws-parallelcluster-shared/files/dependencies.yaml`. Each dependency is an entry under `cluster.<name>`
