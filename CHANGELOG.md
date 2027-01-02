@@ -13,6 +13,11 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   override its version and files, e.g.
   `{"cluster": {"efa": {"version": "1.52.0", "files": [{"download_url": "..."}]}}}`.
 
+**BUG FIXES**
+- Fix the CloudWatch agent configuration to parse the timestamps of the `clustermgtd`, `slurm_resume` and
+  `slurm_health_check` events logs as UTC. On nodes with a time zone other than UTC, the events were shifted by the
+  UTC offset, which could keep the `ClustermgtdHeartbeat` alarm in `ALARM` state.
+
 3.16.5
 ------
 
