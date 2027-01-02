@@ -8,8 +8,13 @@
 # or in the "LICENSE.txt" file accompanying this file. This file is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES
 # OR CONDITIONS OF ANY KIND, express or implied. See the License for the specific language governing permissions and
 # limitations under the License.
+import os
+import shutil
+
 import pytest
+import write_cloudwatch_agent_json
 from assertpy import assert_that
+from cloudwatch_agent_common_utils import render_jinja_template
 from write_cloudwatch_agent_json import (
     add_aggregation_dimensions,
     add_append_dimensions,
@@ -19,6 +24,7 @@ from write_cloudwatch_agent_json import (
     create_config,
     filter_output_fields,
     gethostname,
+    read_data,
     select_configs_for_feature,
     select_configs_for_node_role,
     select_configs_for_platform,
@@ -150,6 +156,30 @@ def test_filter_output_fields():
     configs = filter_output_fields(CONFIGS)
     for config in configs:
         assert_that(config).does_not_contain_key("schedulers")
+
+
+@pytest.mark.parametrize(
+    "node_role, expected_utc_logs",
+    [
+        (
+            "HeadNode",
+            ["/var/log/parallelcluster/clustermgtd.events", "/var/log/parallelcluster/slurm_resume.events"],
+        ),
+        ("ComputeFleet", ["/var/log/parallelcluster/slurm_health_check.events"]),
+        ("LoginNode", []),
+    ],
+)
+def test_events_logs_are_parsed_as_utc(tmp_path, node_role, expected_utc_logs):
+    """Verify that only the logs whose timestamps are always in UTC are configured with the UTC timezone."""
+    config_path = shutil.copy(
+        os.path.join(os.path.dirname(write_cloudwatch_agent_json.__file__), "cloudwatch_agent_config.json"), tmp_path
+    )
+    log_configs = read_data(render_jinja_template(config_path))["log_configs"]
+
+    configs = filter_output_fields(select_configs_for_node_role(log_configs, node_role))
+
+    utc_logs = [config["file_path"] for config in configs if config.get("timezone") == "UTC"]
+    assert_that(utc_logs).is_equal_to(expected_utc_logs)
 
 
 def test_create_config():
